@@ -1,0 +1,58 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113 d17.12
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ScrapAgentAPI", "ScrapAgentAPI\ScrapAgentAPI.csproj", "{BBC67EF6-78B5-48A1-A6DC-91EABACB6D3B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csproj", "{32256865-6341-4F0B-B531-5A0B53B16853}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Application", "Application\Application.csproj", "{0D30B69E-976B-4464-89D0-FC837AD92742}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Host", "Host\Host.csproj", "{25E43021-8B8D-44E2-90E7-6A0DD044820B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Admin", "Admin\Admin.csproj", "{8B379AB3-CEDB-4097-B703-DD3E0B690DC0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "Infrastructure\Infrastructure.csproj", "{16B493CC-543F-4F49-B5CC-5AAD52631C9A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Storage.Sqlite", "Storage.Sqlite\Storage.Sqlite.csproj", "{51561129-ABBA-4868-AABE-61D267B0D97A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BBC67EF6-78B5-48A1-A6DC-91EABACB6D3B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BBC67EF6-78B5-48A1-A6DC-91EABACB6D3B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BBC67EF6-78B5-48A1-A6DC-91EABACB6D3B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BBC67EF6-78B5-48A1-A6DC-91EABACB6D3B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{32256865-6341-4F0B-B531-5A0B53B16853}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{32256865-6341-4F0B-B531-5A0B53B16853}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{32256865-6341-4F0B-B531-5A0B53B16853}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{32256865-6341-4F0B-B531-5A0B53B16853}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0D30B69E-976B-4464-89D0-FC837AD92742}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0D30B69E-976B-4464-89D0-FC837AD92742}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0D30B69E-976B-4464-89D0-FC837AD92742}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0D30B69E-976B-4464-89D0-FC837AD92742}.Release|Any CPU.Build.0 = Release|Any CPU
+		{25E43021-8B8D-44E2-90E7-6A0DD044820B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{25E43021-8B8D-44E2-90E7-6A0DD044820B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{25E43021-8B8D-44E2-90E7-6A0DD044820B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{25E43021-8B8D-44E2-90E7-6A0DD044820B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8B379AB3-CEDB-4097-B703-DD3E0B690DC0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8B379AB3-CEDB-4097-B703-DD3E0B690DC0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8B379AB3-CEDB-4097-B703-DD3E0B690DC0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8B379AB3-CEDB-4097-B703-DD3E0B690DC0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{16B493CC-543F-4F49-B5CC-5AAD52631C9A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{16B493CC-543F-4F49-B5CC-5AAD52631C9A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{16B493CC-543F-4F49-B5CC-5AAD52631C9A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{16B493CC-543F-4F49-B5CC-5AAD52631C9A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{51561129-ABBA-4868-AABE-61D267B0D97A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{51561129-ABBA-4868-AABE-61D267B0D97A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{51561129-ABBA-4868-AABE-61D267B0D97A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{51561129-ABBA-4868-AABE-61D267B0D97A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

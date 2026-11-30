@@ -1,0 +1,113 @@
+# =========================
+# .NET build artifacts
+# =========================
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# =========================
+# Visual Studio
+# =========================
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.sln.ide
+
+# =========================
+# JetBrains Rider / ReSharper
+# =========================
+.idea/
+*.sln.iml
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# =========================
+# VS Code
+# =========================
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# =========================
+# .NET tools
+# =========================
+.dotnet/
+.nuget/
+
+# =========================
+# Test results
+# =========================
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.coverage
+*.coveragexml
+
+# =========================
+# NuGet packages
+# =========================
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+
+# =========================
+# SQLite databases
+# =========================
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# =========================
+# Local application data
+# =========================
+data/
+Data/
+storage/
+Storage/
+keys/
+Keys/
+certificates/
+Certificates/
+
+# =========================
+# Secrets and local configuration
+# =========================
+appsettings.Local.json
+appsettings.Development.local.json
+secrets.json
+*.pem
+*.key
+*.pfx
+*.p12
+
+# User Secrets (обычно хранятся вне проекта)
+secrets/
+
+# =========================
+# Logs and temporary files
+# =========================
+*.log
+*.tmp
+*.temp
+*.bak
+*.old
+
+# =========================
+# Docker
+# =========================
+docker-compose.override.yml
+
+# =========================
+# OS generated files
+# =========================
+.DS_Store
+Thumbs.db
+Desktop.ini
