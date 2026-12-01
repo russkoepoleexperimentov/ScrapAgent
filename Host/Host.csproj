@@ -7,11 +7,11 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<ProjectReference Include="..\AgentKernel\AgentKernel.csproj" />
 		<ProjectReference Include="..\ScrapAgentAPI\ScrapAgentAPI.csproj" />
 		<ProjectReference Include="..\Admin\Admin.csproj" />
 		<ProjectReference Include="..\Application\Application.csproj" />
 		<ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
-		<ProjectReference Include="..\Storage.Sqlite\Storage.Sqlite.csproj" />
 	</ItemGroup>
 
 </Project>

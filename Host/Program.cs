@@ -1,0 +1,53 @@
+using Microsoft.AspNetCore.DataProtection;
+using ScrapAgent.Admin;
+using ScrapAgent.AgentKernel;
+using ScrapAgent.AgentKernel.Configuration;
+using ScrapAgent.Api;
+using ScrapAgent.Application;
+using ScrapAgent.Infrastructure;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var dataProtectionKeyDirectory = builder.Configuration["DataProtection:KeyDirectory"];
+if (string.IsNullOrWhiteSpace(dataProtectionKeyDirectory))
+    dataProtectionKeyDirectory = Path.Combine(builder.Environment.ContentRootPath, "data", "data-protection-keys");
+Directory.CreateDirectory(dataProtectionKeyDirectory);
+builder.Services.AddDataProtection()
+    .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeyDirectory))
+    .SetApplicationName("ScrapAgent");
+
+builder.Services.AddControllersWithViews();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
+builder.Services.AddApiServices();
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddAdminServices();
+builder.Services.AddAgentKernel(builder.Configuration);
+builder.Services.PostConfigure<AgentOptions>(options =>
+{
+    if (!Path.IsPathRooted(options.WorkspaceRoot))
+        options.WorkspaceRoot = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, options.WorkspaceRoot));
+});
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/error");
+    app.UseHsts();
+}
+
+if (Directory.Exists(app.Environment.WebRootPath))
+    app.UseStaticFiles();
+app.UseRouting();
+app.UseSession();
+app.MapControllers();
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Dashboard}/{action=Index}/{id?}");
+
+app.Run();
+
+public partial class Program;

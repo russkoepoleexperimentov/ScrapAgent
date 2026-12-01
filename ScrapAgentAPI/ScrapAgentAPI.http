@@ -1,6 +1,14 @@
-@ScrapAgentAPI_HostAddress = http://localhost:5166
+@ScrapAgentAPI_HostAddress = http://127.0.0.1:5000
 
-GET {{ScrapAgentAPI_HostAddress}}/weatherforecast/
+GET {{ScrapAgentAPI_HostAddress}}/health
 Accept: application/json
 
 ###
+
+POST {{ScrapAgentAPI_HostAddress}}/api/v1/conversations/demo/messages
+Content-Type: application/json
+
+{
+  "userId": "java-cli-user",
+  "text": "Посмотри структуру проекта и кратко объясни, из чего он состоит"
+}
