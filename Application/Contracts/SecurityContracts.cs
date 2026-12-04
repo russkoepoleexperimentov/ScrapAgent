@@ -11,6 +11,10 @@ namespace ScrapAgent.Application;
 
 public interface ITokenService
 {
+    Task<Guid?> ValidateAccessTokenAsync(
+        string token,
+        CancellationToken cancellationToken = default);
+
     Task<TokenPairDto> CreateTokenPairAsync(
         ClientDevice device,
         CancellationToken cancellationToken = default);

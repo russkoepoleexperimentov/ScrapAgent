@@ -1,52 +1,44 @@
-
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.AspNetCore.Http;
+using ScrapAgent.Application;
 
 namespace ScrapAgent.Admin;
 
-
-// ============================================================
-// Account Controller
-// ============================================================
-
+[ApiController]
 [Route("admin/account")]
-public sealed class AccountController : Controller
+public sealed class AccountController(IAdminAuthenticationService authentication) : ControllerBase
 {
     [HttpGet("login")]
-    public IActionResult Login()
+    public async Task<IActionResult> LoginInfo(CancellationToken cancellationToken) =>
+        Ok(new { setupRequired = !await authentication.IsSetupCompletedAsync(cancellationToken) });
+
+    [HttpPost("setup")]
+    public async Task<IActionResult> Setup([FromBody] LoginViewModel model, CancellationToken cancellationToken)
     {
-        return View();
+        try
+        {
+            await authentication.SetupAsync(model.Password, cancellationToken);
+            return await Login(model, cancellationToken);
+        }
+        catch (ScrapAgent.Application.ApplicationException ex) { return Conflict(new { error = ex.Code, message = ex.Message }); }
     }
 
     [HttpPost("login")]
-    [ValidateAntiForgeryToken]
-    public IActionResult Login(LoginViewModel model)
+    public async Task<IActionResult> Login([FromBody] LoginViewModel model, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
-            return View(model);
-
-        // TODO:
-        // Проверить пароль через IAdminAuthenticationService.
-        // Создать серверную AdminSession.
-        // Установить защищённую HttpOnly cookie.
-
-        throw new NotImplementedException();
+        var token = await authentication.LoginAsync(model.Password, cancellationToken);
+        if (token is null) return Unauthorized(new { error = "invalid_credentials" });
+        HttpContext.Session.SetString("AdminSessionToken", token);
+        return Ok(new { authenticated = true });
     }
 
     [HttpPost("logout")]
     [AdminAuthorize]
-    [ValidateAntiForgeryToken]
-    public IActionResult Logout()
+    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
     {
-        // TODO:
-        // Отозвать серверную сессию.
-        // Удалить cookie.
-
-        throw new NotImplementedException();
+        var token = HttpContext.Session.GetString("AdminSessionToken");
+        if (token is not null) await authentication.LogoutAsync(token, cancellationToken);
+        HttpContext.Session.Clear();
+        return Ok(new { authenticated = false });
     }
 }
-

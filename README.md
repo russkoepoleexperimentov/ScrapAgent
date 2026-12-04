@@ -11,15 +11,23 @@
 - Долговременная память с локальным векторным поиском; embeddings тоже идут через LiteLLM.
 - MCP-клиент для настроенных stdio-серверов.
 - PowerShell 7 внутри контейнера агента. Shell-инструмент отключён при запуске C#-сервиса непосредственно на хосте.
-- HTTP API с SSE-событиями, которые может читать Java CLI.
+- Веб-поиск через SearXNG, который запускается отдельным контейнером.
+- Напоминания с постоянным хранилищем, фоновым диспетчером и общей очередью уведомлений.
+- Личный календарь ассистента (создание/просмотр/удаление событий) и чтение внешнего iCalendar/ICS feed.
+- GitHub REST-интеграция: поиск репозиториев, чтение репозитория, просмотр и создание issues.
+- Дополнительные навыки: поиск товаров на Ozon/Wildberries/Yandex Market через SearXNG; базовое управление светом и выключателями через Home Assistant REST API.
+- HTTP API с SSE для отдельного Java CLI. Запросы используют общую FIFO-очередь агента; история и долговременная память общие для backend.
+- Регистрация устройств по одноразовому коду, JWT access-токены, ротация refresh-токенов, отзыв устройств и JSON API администратора.
+- Структурированные логи, ActivitySource spans и Prometheus-совместимые счётчики на `/metrics`; затраты и детализация вызовов модели доступны в LiteLLM UI.
+- Опциональный экспорт HTTP/agent traces и метрик по OTLP gRPC в OpenTelemetry Collector/Jaeger.
 - Настройка LiteLLM с PostgreSQL для ключей, расхода, логов и бюджетов.
 
-В репозитории пока остаются отдельные заглушки авторизации устройств и админки. Их контроллеры помечены как незавершённая работа. Поисковый веб-инструмент, напоминания, Telegram, календарь и GitHub-интеграция ещё не подключены.
+Персональный календарь хранится локально в JSON. Для расписания ВУЗа укажи публичную или подписную ICS-ссылку. Прямой синхронизации с Google Calendar/Exchange/CalDAV в этой версии нет. GitHub private access и внешний ICS feed включаются через локальный `.env`.
 
 ## Что установить на Windows
 
 1. [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0), чтобы собирать и запускать C#-сервис.
-2. [Docker Desktop](https://www.docker.com/products/docker-desktop/), чтобы запускать API в контейнере с PowerShell 7, LiteLLM и PostgreSQL.
+2. [Docker Desktop](https://www.docker.com/products/docker-desktop/), чтобы запускать API в контейнере с PowerShell 7, LiteLLM, PostgreSQL и SearXNG.
 3. [Ollama](https://ollama.com/download/windows) для локальных моделей.
 
 Java CLI — отдельный проект напарника; для него нужен установленный JDK согласно его настройкам.
@@ -58,7 +66,7 @@ notepad .env
 
 Замени значения-заглушки на длинные случайные секреты. Файл `.env` не коммитится. Не используй `LITELLM_MASTER_KEY` в Java CLI или в агенте: это административный ключ шлюза.
 
-Запусти сервисы:
+Запусти сервисы (API, LiteLLM, PostgreSQL, SearXNG):
 
 ```powershell
 docker compose up --build -d
@@ -77,6 +85,24 @@ docker compose restart litellm
 ```
 
 Состояние API: [http://localhost:5000/health](http://localhost:5000/health). Вызовы модели, токены и расход смотри в LiteLLM UI. Для локальных моделей тариф за токен выставлен в ноль; счётчики токенов сохраняются.
+Счётчики агента: [http://localhost:5000/metrics](http://localhost:5000/metrics).
+Чтобы отправлять traces и метрики в свой OpenTelemetry Collector или Jaeger OTLP receiver, заполни в `.env` `OTEL_EXPORTER_OTLP_ENDPOINT` (например, `http://host.docker.internal:4317`). Если endpoint не задан, exporter не включается; локальные счётчики всё равно доступны на `/metrics`.
+
+### Включить необязательные интеграции
+
+- GitHub: положи PAT в `GITHUB_TOKEN`. Для публичного поиска токен не обязателен; чтение приватных репозиториев и создание issue требуют токена с минимальными нужными правами.
+- Внешнее расписание: положи ссылку на ICS/iCalendar feed в `EXTERNAL_CALENDAR_ICS_URL`. Ссылка может содержать секретный токен и хранится только в `.env`.
+- Умный дом: укажи адрес Home Assistant и долгоживущий токен в `HOME_ASSISTANT_URL` и `HOME_ASSISTANT_TOKEN`. Разрешены чтение состояний и команды только для `light`, `switch`, `input_boolean`.
+
+Напоминания попадают в постоянную очередь после наступления срока. Java CLI проверяет `GET /api/v1/notifications` с Bearer access token и подтверждает получение через `POST /api/v1/notifications/{id}/ack`.
+
+### Зарегистрировать Java CLI
+
+1. Первый администратор создаёт пароль через `POST /admin/account/setup` с JSON `{"password":"не менее 12 символов"}`. Сохрани session cookie.
+2. С администраторской cookie создай одноразовый код через `POST /admin/registration/codes/create`.
+3. CLI отправляет `POST /api/v1/auth/registration-requests` с JSON `{"registrationCode":"...","deviceName":"My CLI","deviceType":1,"clientIdentifier":"..."}`. `deviceType: 1` означает CLI. Ответ содержит `requestId` и `pollingSecret`.
+4. CLI опрашивает `GET /api/v1/auth/registration-requests/{requestId}` с заголовком `X-Polling-Secret`. Администратор принимает заявку через `POST /admin/registration/requests/{requestId}/approve`.
+5. CLI вызывает `POST /api/v1/auth/registration-requests/{requestId}/exchange` с JSON `{"pollingSecret":"..."}` и получает `accessToken` и `refreshToken`. Access token отправляется как `Authorization: Bearer <accessToken>`. Refresh выполняется через `POST /api/v1/auth/refresh` с JSON `{"refreshToken":"..."}`.
 
 Остановить сервисы, сохранив данные:
 
@@ -92,15 +118,18 @@ Java отправляет сообщение в SSE endpoint:
 
 ```http
 POST http://localhost:5000/api/v1/conversations/{conversationId}/messages
+Authorization: Bearer <accessToken>
 Content-Type: application/json
 ```
 
 ```json
 {
-  "userId": "stable-user-id",
+  "userId": "owner",
   "text": "Найди в проекте настройки модели"
 }
 ```
+
+Чтобы создать отдельный чат, Java-клиент генерирует новый `conversationId` (например UUID) и вызывает `POST .../{conversationId}/messages`. Тот же ID продолжает этот диалог. Список и видимую историю можно получить через GET routes ниже. Backend использует настроенный `Agent:OwnerId` как owner ID; поле `userId` оставлено для обратной совместимости и игнорируется. История хранится между перезапусками.
 
 Ответ имеет `Content-Type: text/event-stream`. Каждое событие заканчивается пустой строкой:
 
@@ -124,7 +153,7 @@ data: {"conversationId":"abc"}
 
 ```powershell
 $body = @{
-  userId = 'java-cli-user'
+  userId = 'owner'
   text = 'Перечисли основные папки проекта'
 } | ConvertTo-Json
 
@@ -132,10 +161,62 @@ Invoke-WebRequest `
   -Method Post `
   -Uri 'http://localhost:5000/api/v1/conversations/demo/messages' `
   -ContentType 'application/json' `
+  -Headers @{ Authorization = 'Bearer <accessToken>' } `
   -Body $body
 ```
 
 Java CLI должен читать SSE-поток, пока не получит `turn.completed` или `error`.
+
+## Все HTTP-контракты
+
+JSON использует `camelCase`; enum значения передаются числами. Все пути ниже относительны `http://localhost:5000`.
+
+### Устройство и токены
+
+| Метод и путь | Авторизация | Запрос | Успех |
+|---|---|---|---|
+| `POST /api/v1/auth/registration-requests` | нет | `{"registrationCode":"...","deviceName":"Java CLI","deviceType":1,"clientIdentifier":"..."}` | `202`: `requestId`, `pollingSecret`, `status`, `expiresAt` |
+| `GET /api/v1/auth/registration-requests/{id}` | `X-Polling-Secret: ...` | — | `200`: `requestId`, `status`, `expiresAt` |
+| `POST /api/v1/auth/registration-requests/{id}/exchange` | polling secret в JSON | `{"pollingSecret":"..."}` | `200`: `accessToken`, `refreshToken`, `tokenType`, `expiresIn` |
+| `POST /api/v1/auth/refresh` | нет | `{"refreshToken":"..."}` | `200`: новая пара токенов |
+| `POST /api/v1/auth/logout` | Bearer access token | `{"refreshToken":"..."}` | `204` |
+| `POST /api/v1/auth/logout-all` | Bearer access token | пустое тело | `204` |
+| `GET /api/v1/devices/me` | Bearer access token | — | `200`: `id`, `name`, `type`, `status`, `createdAt`, `lastSeenAt` |
+
+`deviceType`: `1` CLI, `2` Telegram client type, `3` mobile, `4` web, `99` other. Статус заявки: `1` pending, `2` approved, `3` rejected, `4` expired, `5` completed. Ошибка: `{"error":"code","message":"description"}`.
+
+### Диалог и напоминания
+
+| Метод и путь | Авторизация | Запрос | Успех |
+|---|---|---|---|
+| `GET /api/v1/conversations` | Bearer access token | — | `200`: список `{conversationId,updatedAt,preview}` |
+| `GET /api/v1/conversations/{conversationId}` | Bearer access token | — | `200 {conversationId,messages:[{role,text}]}`; только user/assistant; если нет — `404` |
+| `POST /api/v1/conversations/{conversationId}/messages` | Bearer access token | `{"userId":"owner","text":"..."}`; `userId` игнорируется | `200 text/event-stream` |
+| `GET /api/v1/notifications` | Bearer access token | — | `200`: список `id`, `ownerId`, `text`, `dueAt`, `queuedAt`, `acknowledgedAt` |
+| `POST /api/v1/notifications/{id}/ack` | Bearer access token | пустое тело | `204`; если уведомление не найдено — `404` |
+
+SSE-события имеют вид `event: <name>\ndata: <JSON>\n\n`: `message.delta {text}`, `tool.started {name,displayName}`, `tool.completed {name,success}`, `usage {model,inputTokens,outputTokens,cost}`, `turn.completed {conversationId}`, `error {code,message}`. `status` и `approval.required` зарезервированы, но сейчас не отправляются. Читай поток до `turn.completed` или `error`.
+
+### Администрирование
+
+После первого `POST /admin/account/setup` cookie сессии сохраняется клиентом; последующие admin routes требуют эту cookie. Setup/login body: `{"password":"..."}`. Пароль должен содержать минимум 12 символов.
+
+| Метод и путь | Запрос | Успех |
+|---|---|---|
+| `GET /admin/account/login` | — | `200 {"setupRequired":true/false}` |
+| `POST /admin/account/setup` | пароль | `200 {"authenticated":true}` + session cookie; повторный setup — `409` |
+| `POST /admin/account/login` | пароль | `200 {"authenticated":true}` + cookie; неверный пароль — `401` |
+| `POST /admin/account/logout` | cookie | `200 {"authenticated":false}` |
+| `GET /admin` | cookie | `200 {"activeDevicesCount":0,"pendingRequestsCount":0,"activeRegistrationCodesCount":0}` |
+| `GET /admin/registration/codes` | cookie | `200`: список кодов; поле `code` пустое, так как секрет показывается один раз при создании |
+| `POST /admin/registration/codes/create` | cookie | `200`: `id`, `code`, `createdAt`, `expiresAt`, `status` |
+| `GET /admin/registration/requests` | cookie | `200`: список заявок без polling-secret hash |
+| `POST /admin/registration/requests/{id}/approve` | cookie | `204` |
+| `POST /admin/registration/requests/{id}/reject` | cookie | `204` |
+| `GET /admin/devices` | cookie | `200`: список устройств |
+| `POST /admin/devices/{id}/revoke` | cookie | `204` |
+
+Также доступны `GET /health` (`{"status":"ok"}`) и `GET /metrics` (Prometheus text). Неверный/отозванный Bearer token возвращает `401`; для защищённого admin route без сессии — `401 {"error":"admin_auth_required"}`.
 
 ## MCP-серверы
 

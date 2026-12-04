@@ -1,28 +1,14 @@
-
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.Extensions.DependencyInjection;
+using ScrapAgent.Application;
 
 namespace ScrapAgent.Admin;
 
-
-// ============================================================
-// Dashboard Controller
-// ============================================================
-
+[ApiController]
 [Route("admin")]
 [AdminAuthorize]
-public sealed class DashboardController : Controller
+public sealed class DashboardController(IAdminDashboardService dashboard) : ControllerBase
 {
-    [HttpGet("")]
-    public IActionResult Index()
-    {
-        // TODO: Получить статистику через Application-сервисы.
-
-        return View(new DashboardViewModel());
-    }
+    [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
+        Ok(await dashboard.GetDashboardAsync(cancellationToken));
 }
-

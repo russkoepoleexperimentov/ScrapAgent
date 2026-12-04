@@ -1,9 +1,5 @@
 
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace ScrapAgent.Admin;
@@ -28,8 +24,7 @@ public static class ServiceRegistration
             options.Cookie.IsEssential = true;
             options.Cookie.SameSite =
                 Microsoft.AspNetCore.Http.SameSiteMode.Strict;
-            options.Cookie.SecurePolicy =
-                Microsoft.AspNetCore.Http.CookieSecurePolicy.Always;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
         });
 
         return services;

@@ -1,15 +1,44 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using ScrapAgent.Api;
 using ScrapAgent.AgentKernel.Contracts;
+using ScrapAgent.AgentKernel.Configuration;
+using ScrapAgent.AgentKernel.Runtime;
 
 namespace ScrapAgent.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/conversations")]
-public sealed class ConversationsController(IAgentRuntime agent) : ControllerBase
+public sealed class ConversationsController(
+    IAgentRuntime agent,
+    DeviceAuthenticator authenticator,
+    IOptions<AgentOptions> options,
+    JsonConversationHistoryStore historyStore) : ControllerBase
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+    [HttpGet]
+    public async Task<IActionResult> ListConversations(CancellationToken cancellationToken)
+    {
+        if (await authenticator.AuthenticateAsync(Request.Headers.Authorization.ToString(), cancellationToken) is null)
+            return Unauthorized(new { error = "invalid_access_token" });
+        return Ok(await historyStore.ListAsync(options.Value.OwnerId, cancellationToken));
+    }
+
+    [HttpGet("{conversationId}")]
+    public async Task<IActionResult> GetConversation([FromRoute] string conversationId, CancellationToken cancellationToken)
+    {
+        if (await authenticator.AuthenticateAsync(Request.Headers.Authorization.ToString(), cancellationToken) is null)
+            return Unauthorized(new { error = "invalid_access_token" });
+        var history = await historyStore.GetAsync(options.Value.OwnerId, conversationId, cancellationToken);
+        if (history is null) return NotFound(new { error = "conversation_not_found" });
+        var messages = history
+            .Where(item => (item.Role is "user" or "assistant") && !string.IsNullOrWhiteSpace(item.Content))
+            .Select(item => new ConversationMessageResponse(item.Role, item.Content!));
+        return Ok(new ConversationHistoryResponse(conversationId, messages));
+    }
 
     [HttpPost("{conversationId}/messages")]
     [Produces("text/event-stream")]
@@ -18,6 +47,14 @@ public sealed class ConversationsController(IAgentRuntime agent) : ControllerBas
         [FromBody] SendMessageRequest request,
         CancellationToken cancellationToken)
     {
+        var deviceId = await authenticator.AuthenticateAsync(Request.Headers.Authorization.ToString(), cancellationToken);
+        if (deviceId is null)
+        {
+            Response.StatusCode = StatusCodes.Status401Unauthorized;
+            await Response.WriteAsJsonAsync(new { error = "invalid_access_token" }, cancellationToken);
+            return;
+        }
+
         Response.StatusCode = StatusCodes.Status200OK;
         Response.ContentType = "text/event-stream; charset=utf-8";
         Response.Headers.CacheControl = "no-cache, no-transform";
@@ -26,7 +63,7 @@ public sealed class ConversationsController(IAgentRuntime agent) : ControllerBas
         try
         {
             await foreach (var item in agent.SendAsync(
-                               new AgentTurnRequest(conversationId, request.UserId, request.Text),
+                               new AgentTurnRequest(conversationId, options.Value.OwnerId, request.Text),
                                cancellationToken))
             {
                 var eventName = GetEventName(item);
@@ -71,3 +108,6 @@ public sealed class SendMessageRequest
     public string UserId { get; init; } = string.Empty;
     public string Text { get; init; } = string.Empty;
 }
+
+public sealed record ConversationMessageResponse(string Role, string Text);
+public sealed record ConversationHistoryResponse(string ConversationId, IEnumerable<ConversationMessageResponse> Messages);

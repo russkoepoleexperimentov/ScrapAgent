@@ -1,64 +1,51 @@
-
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.Extensions.DependencyInjection;
+using ScrapAgent.Application;
 
 namespace ScrapAgent.Admin;
 
-
-// ============================================================
-// Registration Controller
-// ============================================================
-
+[ApiController]
 [Route("admin/registration")]
 [AdminAuthorize]
-public sealed class RegistrationController : Controller
+public sealed class RegistrationController(IDeviceRegistrationService registrations) : ControllerBase
 {
     [HttpGet("codes")]
-    public IActionResult Codes()
-    {
-        // TODO: Получить список кодов регистрации.
-
-        return View(new List<RegistrationCodeViewModel>());
-    }
+    public async Task<IActionResult> Codes(CancellationToken cancellationToken) => Ok(await registrations.GetRegistrationCodesAsync(cancellationToken));
 
     [HttpPost("codes/create")]
-    [ValidateAntiForgeryToken]
-    public IActionResult CreateCode()
-    {
-        // TODO: Создать одноразовый код регистрации.
-        // Открытый код показать администратору только один раз.
-
-        throw new NotImplementedException();
-    }
+    public async Task<IActionResult> CreateCode(CancellationToken cancellationToken) =>
+        Ok(await registrations.CreateRegistrationCodeAsync(cancellationToken));
 
     [HttpGet("requests")]
-    public IActionResult Requests()
+    public async Task<IActionResult> Requests(CancellationToken cancellationToken)
     {
-        // TODO: Получить список заявок.
-
-        return View(new List<RegistrationRequestViewModel>());
+        var requests = await registrations.GetRegistrationRequestsAsync(cancellationToken);
+        return Ok(requests.Select(request => new
+        {
+            request.Id,
+            request.DeviceName,
+            request.DeviceType,
+            request.ClientIdentifier,
+            request.Status,
+            request.RequestedAt,
+            request.ExpiresAt,
+            request.ApprovedAt,
+            request.RejectedAt,
+            request.CompletedAt,
+            request.ClientDeviceId
+        }));
     }
 
     [HttpPost("requests/{id:guid}/approve")]
-    [ValidateAntiForgeryToken]
-    public IActionResult Approve(Guid id)
+    public async Task<IActionResult> Approve(Guid id, CancellationToken cancellationToken)
     {
-        // TODO: Одобрить заявку и создать ClientDevice.
-
-        throw new NotImplementedException();
+        try { await registrations.ApproveRegistrationRequestAsync(id, cancellationToken); return NoContent(); }
+        catch (ScrapAgent.Application.ApplicationException ex) { return Conflict(new { error = ex.Code, message = ex.Message }); }
     }
 
     [HttpPost("requests/{id:guid}/reject")]
-    [ValidateAntiForgeryToken]
-    public IActionResult Reject(Guid id)
+    public async Task<IActionResult> Reject(Guid id, CancellationToken cancellationToken)
     {
-        // TODO: Отклонить заявку.
-
-        throw new NotImplementedException();
+        try { await registrations.RejectRegistrationRequestAsync(id, cancellationToken); return NoContent(); }
+        catch (ScrapAgent.Application.ApplicationException ex) { return Conflict(new { error = ex.Code, message = ex.Message }); }
     }
 }
-

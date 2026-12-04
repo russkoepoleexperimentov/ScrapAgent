@@ -16,6 +16,15 @@ public sealed class AgentOptions
     public int MaxHistoryMessages { get; set; } = 32;
     public int PreserveRecentMessages { get; set; } = 12;
     public int MaxInstructionCharacters { get; set; } = 24_000;
+    public string OwnerId { get; set; } = "owner";
+    public string SearchBaseUrl { get; set; } = "http://searxng:8080/";
+    public string? GitHubToken { get; set; }
+    public string GitHubApiBaseUrl { get; set; } = "https://api.github.com/";
+    public string? ExternalCalendarIcsUrl { get; set; }
+    public string CalendarStorePath { get; set; } = "data/calendar/events.json";
+    public string ReminderStorePath { get; set; } = "data/reminders/reminders.json";
+    public string? HomeAssistantBaseUrl { get; set; }
+    public string? HomeAssistantToken { get; set; }
     public List<McpServerConfiguration> McpServers { get; set; } = [];
 }
 

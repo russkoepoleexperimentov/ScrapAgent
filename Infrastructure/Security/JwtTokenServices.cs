@@ -95,6 +95,40 @@ public sealed class JwtSigningService : ITokenService
         _secretHasher = secretHasher;
     }
 
+    public Task<Guid?> ValidateAccessTokenAsync(
+        string token,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        try
+        {
+            var parts = token.Split('.');
+            if (parts.Length != 3) return Task.FromResult<Guid?>(null);
+            using var header = JsonDocument.Parse(Base64UrlDecode(parts[0]));
+            using var payload = JsonDocument.Parse(Base64UrlDecode(parts[1]));
+            var root = payload.RootElement;
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (header.RootElement.GetProperty("alg").GetString() != "RS256" ||
+                (header.RootElement.TryGetProperty("kid", out var kid) && kid.GetString() != _keyManager.KeyId) ||
+                root.GetProperty("iss").GetString() != _options.Issuer ||
+                root.GetProperty("aud").GetString() != _options.Audience ||
+                root.GetProperty("exp").GetInt64() <= now ||
+                (root.TryGetProperty("nbf", out var notBefore) && notBefore.GetInt64() > now + 30) ||
+                !_keyManager.SigningKey.VerifyData(
+                    Encoding.ASCII.GetBytes($"{parts[0]}.{parts[1]}"),
+                    Base64UrlDecode(parts[2]),
+                    HashAlgorithmName.SHA256,
+                    RSASignaturePadding.Pkcs1))
+                return Task.FromResult<Guid?>(null);
+
+            return Task.FromResult<Guid?>(Guid.TryParse(root.GetProperty("sub").GetString(), out var id) ? id : null);
+        }
+        catch (Exception ex) when (ex is FormatException or JsonException or InvalidOperationException or KeyNotFoundException or CryptographicException)
+        {
+            return Task.FromResult<Guid?>(null);
+        }
+    }
+
     public Task<string> CreateAccessTokenAsync(
         ClientDevice device,
         CancellationToken cancellationToken = default)
@@ -146,5 +180,12 @@ public sealed class JwtSigningService : ITokenService
 
     private static string Base64UrlEncode(byte[] data) =>
         Convert.ToBase64String(data).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+    private static byte[] Base64UrlDecode(string value)
+    {
+        var normalized = value.Replace('-', '+').Replace('_', '/');
+        normalized += (normalized.Length % 4) switch { 2 => "==", 3 => "=", 0 => "", _ => throw new FormatException() };
+        return Convert.FromBase64String(normalized);
+    }
 }
 

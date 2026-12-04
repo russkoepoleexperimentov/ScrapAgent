@@ -1,15 +1,19 @@
 using System.Globalization;
+using System.Diagnostics;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Logging;
 using ScrapAgent.AgentKernel.Configuration;
+using ScrapAgent.AgentKernel.Observability;
 
 namespace ScrapAgent.AgentKernel.Llm;
 
 public sealed class LiteLlmGatewayClient(
     HttpClient httpClient,
-    IOptions<AgentOptions> options) : ILlmGateway
+    IOptions<AgentOptions> options,
+    ILogger<LiteLlmGatewayClient> logger) : ILlmGateway
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -40,6 +44,9 @@ public sealed class LiteLlmGatewayClient(
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.GatewayApiKey);
         }
 
+        using var activity = AgentDiagnostics.ActivitySource.StartActivity("llm.chat.completions");
+        activity?.SetTag("llm.model", settings.Model);
+        var stopwatch = Stopwatch.StartNew();
         using var response = await httpClient.SendAsync(
             request,
             HttpCompletionOption.ResponseHeadersRead,
@@ -68,11 +75,18 @@ public sealed class LiteLlmGatewayClient(
             cost = parsedCost;
         }
 
-        return new LlmCompletion(
+        var result = new LlmCompletion(
             message,
             completion?.Usage?.PromptTokens ?? 0,
             completion?.Usage?.CompletionTokens ?? 0,
             cost);
+        AgentDiagnostics.RecordLlm(result.InputTokens, result.OutputTokens, result.Cost);
+        activity?.SetTag("llm.usage.input_tokens", result.InputTokens);
+        activity?.SetTag("llm.usage.output_tokens", result.OutputTokens);
+        activity?.SetTag("llm.cost", result.Cost);
+        logger.LogInformation("LLM gateway call completed for {Model} in {ElapsedMs} ms; input tokens {InputTokens}, output tokens {OutputTokens}, reported cost {Cost}",
+            settings.Model, stopwatch.ElapsedMilliseconds, result.InputTokens, result.OutputTokens, result.Cost);
+        return result;
     }
 
     private static string Limit(string value, int maximumLength) =>

@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ScrapAgent.Application;
 using ScrapAgent.Domain.Entities;
+using ScrapAgent.Infrastructure.Persistence;
 
 namespace ScrapAgent.Infrastructure;
 
@@ -45,6 +46,22 @@ public static class ServiceRegistration
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
         services.AddSingleton<ITokenService, JwtSigningService>();
+
+        services.AddSingleton(provider =>
+        {
+            var environment = provider.GetRequiredService<Microsoft.AspNetCore.Hosting.IWebHostEnvironment>();
+            var storePath = configuration["Auth:StorePath"] ?? "data/security/auth-store.json";
+            if (!Path.IsPathRooted(storePath))
+                storePath = Path.Combine(environment.ContentRootPath, storePath);
+            return new JsonAuthRepository(Path.GetFullPath(storePath));
+        });
+        services.AddSingleton<IClientDeviceRepository>(provider => provider.GetRequiredService<JsonAuthRepository>());
+        services.AddSingleton<IRegistrationCodeRepository>(provider => provider.GetRequiredService<JsonAuthRepository>());
+        services.AddSingleton<IRegistrationRequestRepository>(provider => provider.GetRequiredService<JsonAuthRepository>());
+        services.AddSingleton<IRefreshTokenRepository>(provider => provider.GetRequiredService<JsonAuthRepository>());
+        services.AddSingleton<IAdminCredentialRepository>(provider => provider.GetRequiredService<JsonAuthRepository>());
+        services.AddSingleton<IAdminSessionRepository>(provider => provider.GetRequiredService<JsonAuthRepository>());
+        services.AddSingleton<ISystemConfigurationRepository>(provider => provider.GetRequiredService<JsonAuthRepository>());
 
         return services;
     }

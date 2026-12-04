@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
@@ -8,6 +9,7 @@ using ScrapAgent.AgentKernel.Configuration;
 using ScrapAgent.AgentKernel.Context;
 using ScrapAgent.AgentKernel.Contracts;
 using ScrapAgent.AgentKernel.Llm;
+using ScrapAgent.AgentKernel.Observability;
 using ScrapAgent.AgentKernel.Tools;
 
 namespace ScrapAgent.AgentKernel.Runtime;
@@ -26,6 +28,8 @@ public sealed class AgentRuntime(
         AgentTurnRequest request,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        using var activity = AgentDiagnostics.ActivitySource.StartActivity("agent.turn");
+        activity?.SetTag("agent.conversation_id", request.ConversationId);
         if (string.IsNullOrWhiteSpace(request.ConversationId) || string.IsNullOrWhiteSpace(request.UserId))
         {
             yield return new AgentFailure("invalid_request", "ConversationId and UserId are required.");
@@ -37,6 +41,8 @@ public sealed class AgentRuntime(
             yield return new AgentFailure("empty_message", "Message text cannot be empty.");
             yield break;
         }
+
+        AgentDiagnostics.RecordTurn();
 
         var key = $"{request.UserId}:{request.ConversationId}";
         var stateTask = _conversations.GetOrAdd(
@@ -118,6 +124,9 @@ public sealed class AgentRuntime(
                         continue;
                     }
 
+                    using var toolActivity = AgentDiagnostics.ActivitySource.StartActivity("agent.tool");
+                    toolActivity?.SetTag("agent.tool.name", tool.Name);
+                    logger.LogInformation("Executing agent tool {ToolName} for conversation {ConversationId}", tool.Name, request.ConversationId);
                     yield return new ToolStarted(tool.Name, tool.Description);
                     var succeeded = true;
                     string result;
@@ -145,6 +154,9 @@ public sealed class AgentRuntime(
                         Content = result
                     });
                     await SaveStateAsync(state, request, cancellationToken);
+                    AgentDiagnostics.RecordTool(succeeded);
+                    toolActivity?.SetStatus(succeeded ? ActivityStatusCode.Ok : ActivityStatusCode.Error);
+                    logger.LogInformation("Agent tool {ToolName} completed with success={Success}", tool.Name, succeeded);
                     yield return new ToolCompleted(tool.Name, succeeded);
                 }
             }

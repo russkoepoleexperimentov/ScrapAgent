@@ -32,6 +32,14 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
 
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:?Set SEARXNG_SECRET in .env}
+    volumes:
+      - ./config/searxng.yml:/etc/searxng/settings.yml:ro
+
   agent:
     build:
       context: .
@@ -39,6 +47,7 @@ services:
     restart: unless-stopped
     depends_on:
       - litellm
+      - searxng
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_HTTP_PORTS: "5000"
@@ -46,7 +55,14 @@ services:
       Agent__GatewayBaseUrl: http://litellm:4000/v1/
       Agent__GatewayApiKey: ${AGENT_LITELLM_API_KEY:-}
       Agent__WorkspaceRoot: /workspace
-      Agent__Model: cohere-command-a
+      Agent__SearchBaseUrl: http://searxng:8080/
+      Agent__GitHubToken: ${GITHUB_TOKEN:-}
+      Agent__ExternalCalendarIcsUrl: ${EXTERNAL_CALENDAR_ICS_URL:-}
+      Agent__HomeAssistantBaseUrl: ${HOME_ASSISTANT_URL:-}
+      Agent__HomeAssistantToken: ${HOME_ASSISTANT_TOKEN:-}
+      Auth__StorePath: /workspace/data/security/auth-store.json
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      Agent__Model: assistant-local
       Jwt__KeyDirectory: /workspace/data/security/jwt
       DataProtection__KeyDirectory: /workspace/data/security/data-protection
     volumes:

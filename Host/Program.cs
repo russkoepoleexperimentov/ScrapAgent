@@ -1,13 +1,41 @@
 using System.Reflection;
 using Microsoft.AspNetCore.DataProtection;
+using OpenTelemetry.Exporter;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using ScrapAgent.Admin;
 using ScrapAgent.AgentKernel;
 using ScrapAgent.AgentKernel.Configuration;
+using ScrapAgent.AgentKernel.Observability;
 using ScrapAgent.Api;
 using ScrapAgent.Application;
 using ScrapAgent.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var otlpEndpointText = builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"] ?? builder.Configuration["Observability:OtlpEndpoint"];
+if (Uri.TryCreate(otlpEndpointText, UriKind.Absolute, out var otlpEndpoint))
+{
+    builder.Services.AddOpenTelemetry()
+        .ConfigureResource(resource => resource.AddService("ScrapAgent"))
+        .WithTracing(tracing => tracing
+            .AddAspNetCoreInstrumentation()
+            .AddSource(AgentDiagnostics.ActivitySource.Name)
+            .AddOtlpExporter(exporter =>
+            {
+                exporter.Endpoint = otlpEndpoint;
+                exporter.Protocol = OtlpExportProtocol.Grpc;
+            }))
+        .WithMetrics(metrics => metrics
+            .AddAspNetCoreInstrumentation()
+            .AddMeter(AgentDiagnostics.Meter.Name)
+            .AddOtlpExporter(exporter =>
+            {
+                exporter.Endpoint = otlpEndpoint;
+                exporter.Protocol = OtlpExportProtocol.Grpc;
+            }));
+}
 
 var dataProtectionKeyDirectory = builder.Configuration["DataProtection:KeyDirectory"];
 if (string.IsNullOrWhiteSpace(dataProtectionKeyDirectory))
@@ -47,6 +75,7 @@ app.UseRouting();
 app.UseSession();
 app.MapControllers();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+app.MapGet("/metrics", () => Results.Text(AgentDiagnostics.RenderPrometheus(), "text/plain; version=0.0.4; charset=utf-8"));
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Dashboard}/{action=Index}/{id?}");

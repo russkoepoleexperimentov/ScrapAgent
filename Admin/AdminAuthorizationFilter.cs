@@ -1,32 +1,19 @@
-
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using ScrapAgent.Application;
 
 namespace ScrapAgent.Admin;
 
-
-// ============================================================
-// Admin Authorization Filter
-// ============================================================
-
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
-public sealed class AdminAuthorizeAttribute : Attribute, IAuthorizationFilter
+public sealed class AdminAuthorizeAttribute : Attribute, IAsyncAuthorizationFilter
 {
-    public void OnAuthorization(AuthorizationFilterContext context)
+    public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
-        var session = context.HttpContext.Session;
-
-        if (session.GetString("AdminAuthenticated") != "true")
-        {
-            context.Result = new RedirectToActionResult(
-                "Login",
-                "Account",
-                null);
-        }
+        var token = context.HttpContext.Session.GetString("AdminSessionToken");
+        var auth = context.HttpContext.RequestServices.GetRequiredService<IAdminAuthenticationService>();
+        if (string.IsNullOrWhiteSpace(token) || !await auth.ValidateSessionAsync(token, context.HttpContext.RequestAborted))
+            context.Result = new UnauthorizedObjectResult(new { error = "admin_auth_required" });
     }
 }
-

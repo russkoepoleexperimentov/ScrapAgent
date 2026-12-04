@@ -1,39 +1,20 @@
-
-using System.ComponentModel.DataAnnotations;
-using System.Runtime.InteropServices;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.Extensions.DependencyInjection;
+using ScrapAgent.Application;
 
 namespace ScrapAgent.Admin;
 
-
-// ============================================================
-// Devices Controller
-// ============================================================
-
+[ApiController]
 [Route("admin/devices")]
 [AdminAuthorize]
-public sealed class DevicesController : Controller
+public sealed class DevicesController(IDeviceManagementService devices) : ControllerBase
 {
-    [HttpGet("")]
-    public IActionResult Index()
-    {
-        // TODO: Получить список устройств.
-
-        return View(new List<DeviceViewModel>());
-    }
+    [HttpGet]
+    public async Task<IActionResult> Index(CancellationToken cancellationToken) => Ok(await devices.GetDevicesAsync(cancellationToken));
 
     [HttpPost("{id:guid}/revoke")]
-    [ValidateAntiForgeryToken]
-    public IActionResult Revoke(Guid id)
+    public async Task<IActionResult> Revoke(Guid id, CancellationToken cancellationToken)
     {
-        // TODO:
-        // Отозвать устройство.
-        // Отозвать все его refresh-токены.
-
-        throw new NotImplementedException();
+        try { await devices.RevokeDeviceAsync(id, cancellationToken); return NoContent(); }
+        catch (ScrapAgent.Application.ApplicationException ex) { return NotFound(new { error = ex.Code, message = ex.Message }); }
     }
 }
-
