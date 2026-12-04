@@ -1,7 +1,7 @@
 model_list:
   - model_name: assistant-local
     litellm_params:
-      model: ollama_chat/qwen3:8b
+      model: ollama_chat/lfm2.5-thinking
       api_base: http://host.docker.internal:11434
     model_info:
       supports_function_calling: true
@@ -13,6 +13,14 @@ model_list:
       api_base: http://host.docker.internal:11434
     model_info:
       input_cost_per_token: 0
+      
+  - model_name: cohere-command-a          # Имя, которое будете указывать в Agent:Model
+    litellm_params:
+      model: cohere_chat/command-a-03-2025   # v2 API (рекомендуется)
+      api_key: os.environ/COHERE_API_KEY
+    model_info:
+      supports_function_calling: true
+      
 
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY

@@ -1,0 +1,83 @@
+# ============================================================
+# .repomixignore
+# Применяется поверх .gitignore. Синтаксис — как у .gitignore.
+# ============================================================
+
+# --- Собственный вывод repomix (чтобы не было рекурсии) ---
+repomix-output.xml
+repomix-output.*.xml
+*.repomix.xml
+
+# --- Мусорные/тестовые файлы в корне ---
+/test.txt
+/tmp/
+/temp/
+/scratch/
+
+# --- Сборка .NET (страховка; в .gitignore уже есть) ---
+**/bin/
+**/obj/
+**/TestResults/
+**/*.user
+**/*.suo
+
+# --- IDE / редакторы ---
+**/.vs/
+**/.idea/
+**/.vscode/
+
+# --- Локальные настройки, не несущие ценности для анализа ---
+**/launchSettings.json
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/appsettings.*.local.json
+**/*.http
+
+# --- Рантайм-данные, секреты и ключи ---
+data/
+Data/
+storage/
+Storage/
+keys/
+Keys/
+certificates/
+Certificates/
+**/secrets.json
+**/.env
+**/.env.*
+!**/.env.example
+
+# --- Логи и временные файлы ---
+**/*.log
+**/*.tmp
+**/*.temp
+**/*.bak
+**/*.old
+**/*.swp
+**/*.orig
+
+# --- БД и файлы состояния ---
+**/*.db
+**/*.db-shm
+**/*.db-wal
+**/*.sqlite
+**/*.sqlite3
+
+# --- Сертификаты и приватные ключи ---
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+
+# --- OS-файлы ---
+**/.DS_Store
+**/Thumbs.db
+**/Desktop.ini
+
+# --- Docker-override (часто содержит локальные секреты) ---
+**/docker-compose.override.yml
+
+# --- NuGet-пакеты ---
+**/*.nupkg
+**/*.snupkg
+**/packages/

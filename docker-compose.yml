@@ -46,6 +46,7 @@ services:
       Agent__GatewayBaseUrl: http://litellm:4000/v1/
       Agent__GatewayApiKey: ${AGENT_LITELLM_API_KEY:-}
       Agent__WorkspaceRoot: /workspace
+      Agent__Model: cohere-command-a
       Jwt__KeyDirectory: /workspace/data/security/jwt
       DataProtection__KeyDirectory: /workspace/data/security/data-protection
     volumes:

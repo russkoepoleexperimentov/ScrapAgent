@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.AspNetCore.DataProtection;
 using ScrapAgent.Admin;
 using ScrapAgent.AgentKernel;
@@ -16,7 +17,9 @@ builder.Services.AddDataProtection()
     .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeyDirectory))
     .SetApplicationName("ScrapAgent");
 
-builder.Services.AddControllersWithViews();
+var adminAssembly = Assembly.Load("Admin");
+
+builder.Services.AddControllersWithViews().AddApplicationPart(adminAssembly);
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
 builder.Services.AddApiServices();

@@ -5,6 +5,7 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+		<OutputType>Library</OutputType>
 	</PropertyGroup>
 
 	<ItemGroup>
