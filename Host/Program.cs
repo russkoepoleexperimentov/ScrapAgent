@@ -57,8 +57,14 @@ builder.Services.AddAdminServices();
 builder.Services.AddAgentKernel(builder.Configuration);
 builder.Services.PostConfigure<AgentOptions>(options =>
 {
+    var workRoot = builder.Configuration["WORK_ROOT"];
+    if (!string.IsNullOrWhiteSpace(workRoot))
+        options.WorkspaceRoot = workRoot;
+
     if (!Path.IsPathRooted(options.WorkspaceRoot))
-        options.WorkspaceRoot = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, options.WorkspaceRoot));
+        options.WorkspaceRoot = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), options.WorkspaceRoot));
+    else
+        options.WorkspaceRoot = Path.GetFullPath(options.WorkspaceRoot);
 });
 
 var app = builder.Build();

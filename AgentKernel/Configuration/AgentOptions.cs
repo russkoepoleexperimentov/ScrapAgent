@@ -7,7 +7,7 @@ public sealed class AgentOptions
     public string Model { get; set; } = "assistant-local";
     public string GatewayBaseUrl { get; set; } = "http://localhost:4000/v1/";
     public string? GatewayApiKey { get; set; }
-    public string WorkspaceRoot { get; set; } = "./workspace";
+    public string WorkspaceRoot { get; set; } = ".";
     public string ConversationStoreDirectory { get; set; } = "data/conversations";
     public string MemoryStorePath { get; set; } = "data/memory/vector-index.json";
     public string EmbeddingModel { get; set; } = "memory-embedding";

@@ -65,7 +65,7 @@ services:
       Jwt__KeyDirectory: /workspace/data/security/jwt
       DataProtection__KeyDirectory: /workspace/data/security/data-protection
     volumes:
-      - ./:/workspace:rw
+      - ${WORK_ROOT:-.}:/workspace:rw
     ports:
       - "127.0.0.1:5000:5000"
 
