@@ -49,22 +49,22 @@ Windows PowerShell:
 ```powershell
 git clone <ссылка-на-репозиторий>
 cd ScrepaAgent
-.`gradlew.bat` --version
-.`screpa.ps1`
+.\gradlew.bat --version
+.\screpa.ps1
 ```
 
 Если PowerShell запрещает запуск локальных скриптов, разово разреши их только в текущем окне:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.`screpa.ps1`
+.\screpa.ps1
 ```
 
 Можно запустить без скрипта:
 
 ```powershell
 $env:JAVA_TOOL_OPTIONS = "-Dfile.encoding=UTF-8"
-.`gradlew.bat` --console=plain run
+.\gradlew.bat --console=plain run
 ```
 
 Linux / macOS:
@@ -93,9 +93,9 @@ api.baseUrl=http://localhost:5000
 Примеры:
 
 ```powershell
-.`gradlew.bat` --console=plain run --args="--api-url http://192.168.1.25:5000"
+.\gradlew.bat --console=plain run --args="--api-url http://192.168.1.25:5000"
 $env:SCREPA_API_URL = "http://192.168.1.25:5000"
-.`screpa.ps1`
+.\screpa.ps1
 ```
 
 Перед подключением проверь backend:
@@ -133,10 +133,10 @@ Invoke-RestMethod http://localhost:5000/health
 Для демонстрации SSE-конвейера можно включить fixtures:
 
 ```powershell
-.`screpa.ps1` --mock --demo
-.`screpa.ps1` --mock --fixture error
-.`screpa.ps1` --mock --fixture tool-failure
-.`screpa.ps1` --mock --fixture disconnect
+.\screpa.ps1 --mock --demo
+.\screpa.ps1 --mock --fixture error
+.\screpa.ps1 --mock --fixture tool-failure
+.\screpa.ps1 --mock --fixture disconnect
 ```
 
 ## Кодировка Windows
@@ -146,7 +146,7 @@ PowerShell-скрипт запуска выставляет UTF-8 для тек�
 ```powershell
 chcp 65001
 $env:JAVA_TOOL_OPTIONS = "-Dfile.encoding=UTF-8"
-.`gradlew.bat` --console=plain run
+.\gradlew.bat --console=plain run
 ```
 
 ## Сборка Windows app-image
@@ -154,7 +154,7 @@ $env:JAVA_TOOL_OPTIONS = "-Dfile.encoding=UTF-8"
 С установленным JDK 21 (включает `jpackage`) можно создать переносимую папку с exe и встроенной Java:
 
 ```powershell
-.`gradlew.bat` packageWindows
+.\gradlew.bat packageWindows
 ```
 
 Результат: `build/jpackage/ScrepaAgent`. Передавать нужно всю папку целиком. Это необязательная упаковка; запуск из исходников выше не требует exe.
