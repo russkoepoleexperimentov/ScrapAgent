@@ -26,4 +26,12 @@ public final class UiText {
     public String format(String key, Object... args) {
         return String.format(Locale.ROOT, get(key), args);
     }
+    public String help() {
+        try (InputStream stream = UiText.class.getResourceAsStream("/i18n/help_ru.txt")) {
+            if (stream == null) throw new IllegalStateException("Missing Russian help resource");
+            return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
 }

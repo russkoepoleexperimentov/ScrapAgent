@@ -40,7 +40,7 @@ public final class ConsoleView {
     }
     public void finishAnswer() { if (answerOpen) { line(""); answerOpen = false; } }
     public void state(String value) { line(paint("90", text.format("task.state", value))); }
-    public void help() { line(text.get("help")); }
+    public void help() { line(text.help()); }
     public void history(LocalState.Conversation conversation) {
         line("");
         line(text.format("history.title", conversation.id));

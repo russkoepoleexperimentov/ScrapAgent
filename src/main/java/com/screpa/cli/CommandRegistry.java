@@ -18,11 +18,11 @@ public final class CommandRegistry {
         this.tokens = tokens; this.ownerApi = ownerApi;
         commands.put("/help", ignored -> view.help());
         commands.put("/new", ignored -> select(UUID.randomUUID().toString()));
-        commands.put("/session", id -> {
-            if (id.isBlank()) view.line(text.get("command.session.usage"));
+        commands.put("/chat", id -> {
+            if (id.isBlank()) view.line(text.get("command.chat.usage"));
             else select(id);
         });
-        commands.put("/sessions", ignored -> api(() -> {
+        commands.put("/chats", ignored -> api(() -> {
             var rows = ownerApi.conversations(tokens.accessToken());
             view.backendConversations(rows);
         }));
