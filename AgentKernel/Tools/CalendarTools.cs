@@ -9,6 +9,8 @@ namespace ScrapAgent.AgentKernel.Tools;
 
 public sealed class PersonalCalendarTool(PersonalCalendarStore calendar) : IAgentTool
 {
+    public bool RequiresApproval(JsonElement arguments) =>
+        !arguments.TryGetProperty("action", out var action) || action.GetString() != "list";
     public string Name => "personal_calendar";
     public string Description => "Create, list, or delete events in the assistant's persistent personal calendar. Use ISO-8601 date-times with timezone offsets.";
     public JsonElement Parameters => JsonDocument.Parse("""
@@ -58,6 +60,7 @@ public sealed class PersonalCalendarTool(PersonalCalendarStore calendar) : IAgen
 
 public sealed class ExternalCalendarTool(IHttpClientFactory clients, IOptions<AgentOptions> options) : IAgentTool
 {
+    public bool RequiresApproval(JsonElement arguments) => false;
     public string Name => "read_external_calendar";
     public string Description => "Read upcoming events from the configured external calendar ICS/iCalendar URL. The URL is configured by the owner and cannot be changed by the model.";
     public JsonElement Parameters => JsonDocument.Parse("""

@@ -22,6 +22,7 @@ public sealed class RememberMemoryTool(IEmbeddingClient embeddings, VectorMemory
 
 public sealed class SearchMemoryTool(IEmbeddingClient embeddings, VectorMemoryStore store) : IAgentTool
 {
+    public bool RequiresApproval(JsonElement arguments) => false;
     public string Name => "search_memory";
     public string Description => "Search long-term memory for relevant facts, preferences, or prior decisions.";
     public JsonElement Parameters => JsonDocument.Parse("""

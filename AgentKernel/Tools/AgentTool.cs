@@ -8,6 +8,7 @@ public interface IAgentTool
     string Name { get; }
     string Description { get; }
     JsonElement Parameters { get; }
+    bool RequiresApproval(JsonElement arguments) => true;
     Task<string> ExecuteAsync(JsonElement arguments, CancellationToken cancellationToken);
 }
 

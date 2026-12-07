@@ -55,6 +55,19 @@ public sealed class ConversationsController(
             return;
         }
 
+        var approvalMode = request.ApprovalMode?.ToLowerInvariant() switch
+        {
+            null or "auto" => AgentApprovalMode.Auto,
+            "confirm" => AgentApprovalMode.Confirm,
+            _ => (AgentApprovalMode?)null
+        };
+        if (approvalMode is null)
+        {
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+            await Response.WriteAsJsonAsync(new { error = "invalid_approval_mode", allowed = new[] { "auto", "confirm" } }, cancellationToken);
+            return;
+        }
+
         Response.StatusCode = StatusCodes.Status200OK;
         Response.ContentType = "text/event-stream; charset=utf-8";
         Response.Headers.CacheControl = "no-cache, no-transform";
@@ -63,7 +76,7 @@ public sealed class ConversationsController(
         try
         {
             await foreach (var item in agent.SendAsync(
-                               new AgentTurnRequest(conversationId, options.Value.OwnerId, request.Text),
+                               new AgentTurnRequest(conversationId, options.Value.OwnerId, request.Text, approvalMode.Value),
                                cancellationToken))
             {
                 var eventName = GetEventName(item);
@@ -106,6 +119,7 @@ public sealed class SendMessageRequest
 {
     public string UserId { get; init; } = string.Empty;
     public string Text { get; init; } = string.Empty;
+    public string? ApprovalMode { get; init; } = "auto";
 }
 
 public sealed record ConversationMessageResponse(string Role, string Text);

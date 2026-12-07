@@ -220,7 +220,7 @@ JSON использует `camelCase`; enum значения передаютс�
 | `GET /api/v1/notifications` | Bearer access token | — | `200`: список `id`, `ownerId`, `text`, `dueAt`, `queuedAt`, `acknowledgedAt` |
 | `POST /api/v1/notifications/{id}/ack` | Bearer access token | пустое тело | `204`; если уведомление не найдено — `404` |
 
-SSE-события имеют вид `event: <name>\ndata: <JSON>\n\n`: `message.delta {text}`, `tool.started {name,displayName}`, `tool.completed {name,success}`, `usage {model,inputTokens,outputTokens,cost}`, `turn.completed {conversationId}`, `error {code,message}`. `status` и `approval.required` зарезервированы, но сейчас не отправляются. Читай поток до `turn.completed` или `error`.
+SSE-события имеют вид `event: <name>\ndata: <JSON>\n\n`: `message.delta {text}`, `tool.started {name,displayName}`, `tool.completed {name,success}`, `approval.required {actionId,toolName,description,arguments,expiresAt}`, `usage {model,inputTokens,outputTokens,cost}`, `turn.completed {conversationId}`, `error {code,message}`. Запрос сообщения принимает `approvalMode`: `auto` (по умолчанию) или `confirm`. В режиме подтверждения backend приостанавливает изменяющее действие до `POST /api/v1/approvals/{actionId}/decision` с `{"approved":true|false}`. Подробнее — в [контрактах API](docs/API.md).
 
 ### Администрирование
 
