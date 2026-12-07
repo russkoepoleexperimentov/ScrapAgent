@@ -10,7 +10,7 @@ RUN apt-get update \
     && dpkg -i /tmp/packages-microsoft-prod.deb \
     && rm /tmp/packages-microsoft-prod.deb \
     && apt-get update \
-    && apt-get install -y --no-install-recommends powershell \
+    && apt-get install -y --no-install-recommends powershell python3 python3-pip python-is-python3 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
