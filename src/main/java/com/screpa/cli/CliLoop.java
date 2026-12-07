@@ -13,8 +13,9 @@ public final class CliLoop {
         this.view = view; this.turn = turn; this.commands = commands;
     }
     public void run() throws IOException {
-        BufferedReader reader = new BufferedReader(System.console() == null
-                ? new InputStreamReader(System.in, StandardCharsets.UTF_8) : System.console().reader());
+        // Console.reader() may use the legacy Windows console charset even when
+        // the terminal and Gradle launcher are configured for UTF-8.
+        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         while (running) {
             view.prompt();
             String input = reader.readLine();
