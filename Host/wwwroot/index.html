@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>ScrapAgent — устройства</title>
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark">S</span><span>ScrapAgent<small>ПАНЕЛЬ УПРАВЛЕНИЯ</small></span></a>
+      <button id="logout" class="button button-quiet hidden">Выйти</button>
+    </header>
+
+    <section id="auth-view" class="auth-layout hidden">
+      <div class="intro"><div class="eyebrow">БЕЗОПАСНОЕ ПОДКЛЮЧЕНИЕ</div><h1 id="auth-title">Настройка администратора</h1><p id="auth-description">Задайте пароль администратора, чтобы управлять регистрацией клиентских устройств.</p>
+        <div class="feature"><span>01</span><div><b>Создайте код</b><small>Одноразовый код действует ограниченное время.</small></div></div>
+        <div class="feature"><span>02</span><div><b>Подтвердите устройство</b><small>Проверьте имя клиента перед одобрением.</small></div></div>
+      </div>
+      <form id="auth-form" class="card auth-card">
+        <div class="eyebrow" id="auth-mode">ПЕРВЫЙ ЗАПУСК</div><h2 id="form-title">Пароль администратора</h2>
+        <label for="password">Пароль</label><input id="password" type="password" minlength="12" autocomplete="new-password" required placeholder="Не менее 12 символов">
+        <p class="hint" id="password-hint">Используйте не менее 12 символов.</p>
+        <button class="button button-primary full" type="submit" id="auth-submit">Создать аккаунт</button><div id="auth-error" class="notice error hidden" role="alert"></div>
+      </form>
+    </section>
+
+    <section id="app-view" class="hidden">
+      <div class="page-heading"><div><div class="eyebrow">УПРАВЛЕНИЕ ДОСТУПОМ</div><h1>Устройства</h1><p>Регистрация клиентов и контроль подключённых устройств.</p></div><button id="refresh" class="button button-quiet">Обновить</button></div>
+      <div class="stats"><article class="stat"><span>Активные устройства</span><b id="stat-devices">—</b><i>подключено сейчас</i></article><article class="stat"><span>Заявки ожидают</span><b id="stat-requests">—</b><i>требуют вашего решения</i></article><article class="stat"><span>Действующие коды</span><b id="stat-codes">—</b><i>готовы к использованию</i></article></div>
+
+      <section class="card code-card"><div class="section-title"><div><div class="eyebrow">ПОДКЛЮЧЕНИЕ КЛИЕНТА</div><h2>Код регистрации</h2><p>Создайте код и передайте его пользователю CLI для отправки заявки.</p></div><button id="create-code" class="button button-primary">＋ Создать код</button></div><div id="new-code" class="new-code hidden"><div><span class="eyebrow">СКОПИРУЙТЕ СЕЙЧАС · ПОЗЖЕ КОД НЕ ПОКАЗЫВАЕТСЯ</span><strong id="code-value"></strong><small id="code-expiry"></small></div><button id="copy-code" class="button button-quiet">Копировать</button></div><div id="codes-list" class="compact-list"></div></section>
+
+      <section class="card"><div class="section-title"><div><div class="eyebrow">ТРЕБУЮТ РЕШЕНИЯ</div><h2>Заявки на регистрацию</h2><p>Одобрите только те устройства, которые узнаёте.</p></div><span id="request-count" class="count-pill">0</span></div><div id="requests-list" class="rows"></div></section>
+
+      <section class="card"><div class="section-title"><div><div class="eyebrow">ДОВЕРЕННЫЕ КЛИЕНТЫ</div><h2>Подключённые устройства</h2><p>При отзыве устройства его токены перестанут работать.</p></div></div><div id="devices-list" class="rows"></div></section>
+      <div id="global-message" class="notice hidden" role="status"></div>
+    </section>
+    <footer>Локальная панель администратора <span>·</span> ScrapAgent</footer>
+  </main>
+  <script src="/admin.js" defer></script>
+</body>
+</html>

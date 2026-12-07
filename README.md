@@ -64,7 +64,7 @@ Copy-Item .env.example .env
 notepad .env
 ```
 
-Замени значения-заглушки на длинные случайные секреты. Файл `.env` не коммитится. Не используй `LITELLM_MASTER_KEY` в Java CLI или в агенте: это административный ключ шлюза.
+Замени значения-заглушки на длинные случайные секреты. Укажи `COHERE_API_KEY` от Cohere: это ключ провайдера модели, который LiteLLM передаёт в Cohere. `AGENT_LITELLM_API_KEY` — отдельный virtual key LiteLLM для ScrapAgent; создай его после запуска LiteLLM UI и модели. `LITELLM_MASTER_KEY` — административный ключ шлюза, не используй его в Java CLI или в агенте. Файл `.env` не коммитится.
 
 Запусти сервисы (API, LiteLLM, PostgreSQL, SearXNG):
 
@@ -97,6 +97,8 @@ docker compose restart litellm
 Напоминания попадают в постоянную очередь после наступления срока. Java CLI проверяет `GET /api/v1/notifications` с Bearer access token и подтверждает получение через `POST /api/v1/notifications/{id}/ack`.
 
 ### Зарегистрировать Java CLI
+
+Для администрирования открой [http://localhost:5000/](http://localhost:5000/). При первом запуске задай пароль администратора (минимум 12 символов). Затем создай в панели одноразовый код и передай его Java CLI. Когда CLI отправит заявку, одобри её в разделе «Заявки на регистрацию». В этой же панели можно просматривать подключённые устройства и отзывать доступ.
 
 1. Первый администратор создаёт пароль через `POST /admin/account/setup` с JSON `{"password":"не менее 12 символов"}`. Сохрани session cookie.
 2. С администраторской cookie создай одноразовый код через `POST /admin/registration/codes/create`.

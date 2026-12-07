@@ -70,7 +70,10 @@ if (!app.Environment.IsDevelopment())
 }
 
 if (Directory.Exists(app.Environment.WebRootPath))
+{
+    app.UseDefaultFiles();
     app.UseStaticFiles();
+}
 app.UseRouting();
 app.UseSession();
 app.MapControllers();
