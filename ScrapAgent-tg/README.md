@@ -34,3 +34,7 @@ python -m bot.app
 ```
 
 Commands: `/start`, `/new`, `/chats`, `/open <number>`, `/history`, `/notifications`, `/help`, `/logout`, and `/logout-all`. Use the same conversation ID in the CLI to continue shared history.
+
+Messages are sent with `approvalMode: "confirm"`. If the API emits `approval.required`, the bot displays its description, arguments, and expiry, then offers **Подтвердить** and **Отклонить** buttons. The selected decision is posted to `/api/v1/approvals/{actionId}/decision` with the same Bearer token; the open SSE stream then continues. The API must implement this approval contract for the buttons to complete an action.
+
+The bot's SQLite repository stores device tokens, active conversation IDs, cached chat lists, and acknowledged notification IDs in `BOT_DATA_DIR`.

@@ -116,19 +116,22 @@ class BackendClient:
     async def get_json(self, path: str) -> Any:
         return (await self._request("GET", path)).json()
 
-    async def stream_message(self, conversation_id: str, text: str) -> AsyncIterator[dict]:
+    async def stream_message(self, conversation_id: str, text: str, approval_mode: str = "confirm") -> AsyncIterator[dict]:
         await self._refresh()
         tokens = self._tokens()
         async with self.http.stream(
             "POST", f"/api/v1/conversations/{conversation_id}/messages",
             headers={"Authorization": f"Bearer {tokens['accessToken']}", "Accept": "text/event-stream"},
-            json={"userId": "owner", "text": text},
+            json={"userId": "owner", "text": text, "approvalMode": approval_mode},
         ) as response:
             if response.is_error:
                 body = (await response.aread()).decode(errors="replace")
                 raise BackendError(f"Backend returned HTTP {response.status_code}: {body[:500]}")
             async for event in events(response):
                 yield event
+
+    async def decide_approval(self, action_id: str, approved: bool) -> None:
+        await self._request("POST", f"/api/v1/approvals/{action_id}/decision", json={"approved": approved})
 
     async def logout(self, all_devices: bool = False) -> None:
         tokens = self._tokens()
