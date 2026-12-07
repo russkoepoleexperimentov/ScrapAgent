@@ -1,0 +1,11 @@
+{
+  "events": [
+    {
+      "event": "error",
+      "data": {
+        "code": "llm_gateway_error",
+        "message": "Не удалось подключиться к LLM-шлюзу."
+      }
+    }
+  ]
+}

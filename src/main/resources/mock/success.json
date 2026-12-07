@@ -1,0 +1,45 @@
+{
+  "events": [
+    {
+      "event": "tool.started",
+      "data": {
+        "name": "list_workspace",
+        "displayName": "Просмотр файлов и каталогов проекта"
+      }
+    },
+    {
+      "event": "tool.completed",
+      "data": {
+        "name": "list_workspace",
+        "success": true
+      }
+    },
+    {
+      "event": "message.delta",
+      "data": {
+        "text": "Привет! Я Screpa. Могу помочь с проектом, файлами и задачами. "
+      }
+    },
+    {
+      "event": "message.delta",
+      "data": {
+        "text": "Сейчас этот ответ загружен из JSON-ресурса через общий SSE-конвейер."
+      }
+    },
+    {
+      "event": "usage",
+      "data": {
+        "model": "assistant-local",
+        "inputTokens": 420,
+        "outputTokens": 85,
+        "cost": 0
+      }
+    },
+    {
+      "event": "turn.completed",
+      "data": {
+        "conversationId": "demo"
+      }
+    }
+  ]
+}

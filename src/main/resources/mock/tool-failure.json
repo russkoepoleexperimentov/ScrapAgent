@@ -1,0 +1,39 @@
+{
+  "events": [
+    {
+      "event": "tool.started",
+      "data": {
+        "name": "list_workspace",
+        "displayName": "Просмотр файлов"
+      }
+    },
+    {
+      "event": "tool.completed",
+      "data": {
+        "name": "list_workspace",
+        "success": false
+      }
+    },
+    {
+      "event": "message.delta",
+      "data": {
+        "text": "Инструмент не смог прочитать каталог. Проверь настройку рабочего пространства."
+      }
+    },
+    {
+      "event": "usage",
+      "data": {
+        "model": "assistant-local",
+        "inputTokens": 100,
+        "outputTokens": 20,
+        "cost": null
+      }
+    },
+    {
+      "event": "turn.completed",
+      "data": {
+        "conversationId": "demo"
+      }
+    }
+  ]
+}
