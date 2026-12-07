@@ -21,7 +21,9 @@ tasks.named<JavaExec>("run") {
     systemProperty("file.encoding", "UTF-8")
     systemProperty("stdout.encoding", "UTF-8")
     systemProperty("stderr.encoding", "UTF-8")
-    jvmArgs("-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
+    systemProperty("stdin.encoding", "UTF-8")
+    jvmArgs("-Dfile.encoding=UTF-8", "-Dstdin.encoding=UTF-8",
+        "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8")
 }
 
 if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
