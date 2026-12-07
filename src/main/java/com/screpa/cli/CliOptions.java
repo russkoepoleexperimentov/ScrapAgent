@@ -8,7 +8,7 @@ import java.util.function.Consumer;
 public final class CliOptions {
     public URI api;
     private String apiOverride;
-    public String userId, conversation, fixture = "success", deviceName = "Java CLI";
+    public String userId, conversation, fixture = "success", deviceName = "Java CLI", approvalMode = "confirm";
     public Path statePath = Path.of(".screpa", "state.json");
     public boolean noColor, demo, help, mock;
 
@@ -20,6 +20,10 @@ public final class CliOptions {
                 "--conversation", s -> options.conversation = nonblank(s),
                 "--state", s -> options.statePath = Path.of(nonblank(s)),
                 "--device-name", s -> options.deviceName = nonblank(s),
+                "--approval-mode", s -> {
+                    if (!Set.of("auto", "confirm").contains(s)) throw new IllegalArgumentException("--approval-mode must be auto or confirm");
+                    options.approvalMode = s;
+                },
                 "--fixture", s -> {
                     if (!Set.of("success", "error", "tool-failure", "disconnect").contains(s))
                         throw new IllegalArgumentException("Unknown fixture: " + s);

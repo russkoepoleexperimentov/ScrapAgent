@@ -41,9 +41,10 @@ public final class Cli {
         OwnerApi ownerApi = new OwnerApi(client);
         view.welcome(options.api, transport.getClass().getSimpleName(), state.userId, conversation.id);
 
-        AgentTurn turn = new AgentTurn(client, store, view, text, tokens);
+        BufferedReader input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+        AgentTurn turn = new AgentTurn(client, store, view, text, tokens, options.approvalMode, input);
         CommandRegistry commands = new CommandRegistry(store, view, text, () -> conversationRef(store), tokens, ownerApi);
-        CliLoop loop = new CliLoop(view, turn, commands, text);
+        CliLoop loop = new CliLoop(view, turn, commands, text, input);
         if (options.demo) {
             for (String line : DemoScenario.messages()) {
                 view.userLine(line);

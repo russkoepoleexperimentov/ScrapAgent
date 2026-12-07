@@ -30,10 +30,10 @@ public final class ConversationClient {
         send(conversationId, userId, text, null, listener);
     }
 
-    public void send(String conversationId, String userId, String text, String accessToken, Consumer<SseReader.Event> listener)
+    public void send(String conversationId, String text, String approvalMode, String accessToken, Consumer<SseReader.Event> listener)
             throws IOException, InterruptedException {
-        if (conversationId.isBlank() || userId.isBlank() || text.isBlank())
-            throw new IllegalArgumentException("conversationId, userId и text не могут быть пустыми");
+        if (conversationId.isBlank() || text.isBlank())
+            throw new IllegalArgumentException("conversationId и text не могут быть пустыми");
         String id = URLEncoder.encode(conversationId, StandardCharsets.UTF_8).replace("+", "%20");
         var request = HttpRequest.newBuilder(base.resolve("api/v1/conversations/" + id + "/messages"))
                 .timeout(Duration.ofSeconds(300))
@@ -41,7 +41,7 @@ public final class ConversationClient {
                 .header("Accept", "text/event-stream")
                 .header("Authorization", "Bearer " + Objects.requireNonNullElse(accessToken, "fixture-token"))
                 .POST(HttpRequest.BodyPublishers.ofString(
-                        json.writeValueAsString(Map.of("userId", userId, "text", text)), StandardCharsets.UTF_8))
+                        json.writeValueAsString(Map.of("text", text, "approvalMode", approvalMode)), StandardCharsets.UTF_8))
                 .build();
         try (var response = transport.send(request)) {
             if (response.status() < 200 || response.status() >= 300) {
@@ -83,6 +83,11 @@ public final class ConversationClient {
 
     public JsonNode postJson(String path, Object payload, String token) throws IOException, InterruptedException {
         return request("POST", path, payload, token, null).body();
+    }
+    public void decideApproval(String actionId, boolean approved, String token)
+            throws IOException, InterruptedException {
+        String id = URLEncoder.encode(actionId, StandardCharsets.UTF_8).replace("+", "%20");
+        postJson("api/v1/approvals/" + id + "/decision", Map.of("approved", approved), token);
     }
 
     private ApiResponse request(String method, String path, Object payload, String token, String accept)

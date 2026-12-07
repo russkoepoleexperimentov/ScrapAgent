@@ -5,6 +5,9 @@ import com.screpa.api.*;
 import java.io.IOException;
 import java.util.*;
 import java.util.function.Consumer;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.util.concurrent.atomic.AtomicReference;
 
 public final class AgentTurn {
     private final ConversationClient client;
@@ -12,9 +15,13 @@ public final class AgentTurn {
     private final ConsoleView view;
     private final UiText text;
     private final TokenManager tokens;
+    private final String approvalMode;
+    private final BufferedReader input;
 
-    public AgentTurn(ConversationClient client, ConversationStore store, ConsoleView view, UiText text, TokenManager tokens) {
+    public AgentTurn(ConversationClient client, ConversationStore store, ConsoleView view, UiText text,
+                     TokenManager tokens, String approvalMode, BufferedReader input) {
         this.client = client; this.store = store; this.view = view; this.text = text; this.tokens = tokens;
+        this.approvalMode = approvalMode; this.input = input;
     }
     public void send(String message) {
         var conversation = store.current();
@@ -49,6 +56,23 @@ public final class AgentTurn {
             task.status = "error";
             view.status(text.format("event.error", data.path("code").asText(), data.path("message").asText()));
         });
+        handlers.put("approval.required", data -> {
+            String actionId = data.path("actionId").asText();
+            view.status(text.format("approval.action", data.path("toolName").asText(),
+                    data.path("description").asText(), data.path("arguments").asText()));
+            view.line(text.get("approval.prompt"));
+            boolean approved = false;
+            try {
+                String approvalInput = input.readLine();
+                approved = approvalInput != null && Set.of("y", "yes", "да", "д")
+                        .contains(approvalInput.strip().toLowerCase(Locale.ROOT));
+                client.decideApproval(actionId, approved, tokens.accessToken());
+                view.status(approved ? text.get("approval.approved") : text.get("approval.rejected"));
+            } catch (IOException | InterruptedException e) {
+                if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+                throw new RuntimeException(text.format("approval.failed", e.getMessage()), e);
+            }
+        });
         handlers.put("turn.completed", data -> {
             if (!conversation.id.equals(data.path("conversationId").asText()))
                 throw new IllegalStateException(text.get("event.conversation.mismatch"));
@@ -56,7 +80,7 @@ public final class AgentTurn {
         });
         view.line("");
         try {
-            client.send(conversation.id, store.userId(), message, tokens.accessToken(),
+            client.send(conversation.id, message, approvalMode, tokens.accessToken(),
                     event -> handlers.getOrDefault(event.name(), ignored -> {}).accept(event.data()));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

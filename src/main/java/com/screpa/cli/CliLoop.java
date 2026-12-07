@@ -8,14 +8,14 @@ public final class CliLoop {
     private final AgentTurn turn;
     private final CommandRegistry commands;
     private boolean running = true;
+    private final BufferedReader reader;
 
-    public CliLoop(ConsoleView view, AgentTurn turn, CommandRegistry commands, UiText text) {
-        this.view = view; this.turn = turn; this.commands = commands;
+    public CliLoop(ConsoleView view, AgentTurn turn, CommandRegistry commands, UiText text, BufferedReader reader) {
+        this.view = view; this.turn = turn; this.commands = commands; this.reader = reader;
     }
     public void run() throws IOException {
         // Console.reader() may use the legacy Windows console charset even when
         // the terminal and Gradle launcher are configured for UTF-8.
-        BufferedReader reader = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
         while (running) {
             view.prompt();
             String input = reader.readLine();
