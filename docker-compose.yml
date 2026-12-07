@@ -71,5 +71,23 @@ services:
     ports:
       - "127.0.0.1:5000:5000"
 
+  telegram-bot:
+    build:
+      context: ./ScrapAgent-tg
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - agent
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      API_BASE_URL: http://agent:5000
+      DEVICE_NAME: ${TELEGRAM_DEVICE_NAME:-Telegram bot}
+      POLL_INTERVAL_SECONDS: ${TELEGRAM_POLL_INTERVAL_SECONDS:-2}
+      ALLOWED_TELEGRAM_IDS: ${ALLOWED_TELEGRAM_IDS:-}
+      BOT_DATA_DIR: /data
+    volumes:
+      - telegram-bot-data:/data
+
 volumes:
   litellm-data:
+  telegram-bot-data:

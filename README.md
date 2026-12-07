@@ -17,6 +17,7 @@
 - GitHub REST-интеграция: поиск репозиториев, чтение репозитория, просмотр и создание issues.
 - Дополнительные навыки: поиск товаров на Ozon/Wildberries/Yandex Market через SearXNG; базовое управление светом и выключателями через Home Assistant REST API.
 - HTTP API с SSE для отдельного Java CLI. Запросы используют общую FIFO-очередь агента; история и долговременная память общие для backend.
+- Telegram-бот в отдельном контейнере; он обращается к API по внутреннему адресу Docker-сети.
 - Регистрация устройств по одноразовому коду, JWT access-токены, ротация refresh-токенов, отзыв устройств и JSON API администратора.
 - Структурированные логи, ActivitySource spans и Prometheus-совместимые счётчики на `/metrics`; затраты и детализация вызовов модели доступны в LiteLLM UI.
 - Опциональный экспорт HTTP/agent traces и метрик по OTLP gRPC в OpenTelemetry Collector/Jaeger.
@@ -66,7 +67,7 @@ notepad .env
 
 Замени значения-заглушки на длинные случайные секреты. Укажи `COHERE_API_KEY` от Cohere: это ключ провайдера модели, который LiteLLM передаёт в Cohere. `AGENT_LITELLM_API_KEY` — отдельный virtual key LiteLLM для ScrapAgent; создай его после запуска LiteLLM UI и модели. `LITELLM_MASTER_KEY` — административный ключ шлюза, не используй его в Java CLI или в агенте. Файл `.env` не коммитится.
 
-Запусти сервисы (API, LiteLLM, PostgreSQL, SearXNG):
+Запусти сервисы (API, LiteLLM, PostgreSQL, SearXNG и Telegram-бот):
 
 ```powershell
 docker compose up --build -d
@@ -83,6 +84,26 @@ docker compose up -d --force-recreate agent
 ```powershell
 docker compose restart litellm
 ```
+
+### Настроить Telegram-бота
+
+Создай бота через [@BotFather](https://t.me/BotFather) и укажи его токен в корневом `.env` (`TELEGRAM_BOT_TOKEN`). Чтобы ограничить доступ, добавь числовые Telegram ID пользователей в `ALLOWED_TELEGRAM_IDS` через запятую. Пустой список разрешает доступ любому пользователю, который найдёт бота. При необходимости настрой имя устройства (`TELEGRAM_DEVICE_NAME`) и частоту опроса уведомлений (`TELEGRAM_POLL_INTERVAL_SECONDS`). Данные бота и его токены хранятся в Docker volume `telegram-bot-data`.
+
+Зарегистрируй Telegram-бота как устройство API. Сначала создай одноразовый код в админ-панели ScrapAgent, затем выполни в PowerShell из корня репозитория:
+
+```powershell
+$env:REGISTRATION_CODE = "код-из-админ-панели"
+docker compose run --rm -e REGISTRATION_CODE telegram-bot python -m bot.app register
+Remove-Item Env:REGISTRATION_CODE
+```
+
+Одобри запрос устройства в админ-панели. После одобрения запусти или пересоздай бота:
+
+```powershell
+docker compose up -d --build telegram-bot
+```
+
+Compose задаёт боту `API_BASE_URL=http://agent:5000`: запросы идут напрямую к API внутри общей Docker-сети, без обращения к опубликованному порту хоста. Бот и API используют историю диалогов и очередь напоминаний backend; команды бота: `/start`, `/new`, `/chats`, `/open <номер>`, `/history`, `/notifications`, `/help`, `/logout` и `/logout-all`.
 
 Состояние API: [http://localhost:5000/health](http://localhost:5000/health). Вызовы модели, токены и расход смотри в LiteLLM UI. Для локальных моделей тариф за токен выставлен в ноль; счётчики токенов сохраняются.
 Счётчики агента: [http://localhost:5000/metrics](http://localhost:5000/metrics).
