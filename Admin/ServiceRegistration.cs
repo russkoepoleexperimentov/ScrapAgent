@@ -5,9 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ScrapAgent.Admin;
 
 
-// ============================================================
-// Admin Dependency Injection
-// ============================================================
 
 public static class ServiceRegistration
 {

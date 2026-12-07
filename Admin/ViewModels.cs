@@ -9,9 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 namespace ScrapAgent.Admin;
 
 
-// ============================================================
-// ViewModels
-// ============================================================
 
 public sealed class LoginViewModel
 {

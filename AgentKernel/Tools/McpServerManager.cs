@@ -9,7 +9,6 @@ using ScrapAgent.AgentKernel.Llm;
 
 namespace ScrapAgent.AgentKernel.Tools;
 
-/// <summary>Connects configured MCP servers over the standard stdio JSON-RPC transport.</summary>
 public sealed class McpServerManager(
     IOptions<AgentOptions> options,
     ILogger<McpServerManager> logger) : IHostedService, IAsyncDisposable

@@ -4,7 +4,6 @@ using ScrapAgent.Domain.Entities;
 
 namespace ScrapAgent.Infrastructure.Persistence;
 
-/// <summary>Small dependency-free persistent store for the personal assistant deployment.</summary>
 public sealed class JsonAuthRepository(string filePath) :
     IClientDeviceRepository,
     IRegistrationCodeRepository,

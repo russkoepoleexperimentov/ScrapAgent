@@ -5,9 +5,6 @@ using ScrapAgent.Domain.Entities;
 namespace ScrapAgent.Application;
 
 
-// ============================================================
-// Registration Service
-// ============================================================
 
 public interface IDeviceRegistrationService
 {
@@ -44,9 +41,6 @@ public interface IDeviceRegistrationService
         CancellationToken cancellationToken = default);
 }
 
-// ============================================================
-// Device Management Service
-// ============================================================
 
 public interface IDeviceManagementService
 {
@@ -66,9 +60,6 @@ public interface IDeviceManagementService
         CancellationToken cancellationToken = default);
 }
 
-// ============================================================
-// Authentication Service
-// ============================================================
 
 public interface IAuthenticationService
 {
@@ -86,9 +77,6 @@ public interface IAuthenticationService
         CancellationToken cancellationToken = default);
 }
 
-// ============================================================
-// Admin Authentication Service
-// ============================================================
 
 public interface IAdminAuthenticationService
 {
@@ -112,9 +100,6 @@ public interface IAdminAuthenticationService
         CancellationToken cancellationToken = default);
 }
 
-// ============================================================
-// Dashboard Service
-// ============================================================
 
 public interface IAdminDashboardService
 {

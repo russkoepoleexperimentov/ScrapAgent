@@ -1,9 +1,6 @@
-﻿
+
 namespace ScrapAgent.Domain.Entities;
 
-// ============================================================
-// Device Registration Code
-// ============================================================
 
 public sealed class DeviceRegistrationCode
 {

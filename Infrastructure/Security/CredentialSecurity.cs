@@ -10,9 +10,6 @@ using ScrapAgent.Domain.Entities;
 namespace ScrapAgent.Infrastructure;
 
 
-// ============================================================
-// Secret Generator
-// ============================================================
 
 public sealed class SecretGenerator : ISecretGenerator
 {
@@ -45,9 +42,6 @@ public sealed class SecretGenerator : ISecretGenerator
     }
 }
 
-// ============================================================
-// Secret Hasher
-// ============================================================
 
 public sealed class SecretHasher : ISecretHasher
 {
@@ -89,9 +83,6 @@ public sealed class SecretHasher : ISecretHasher
     }
 }
 
-// ============================================================
-// Password Hasher
-// ============================================================
 
 public sealed class PasswordHasher : IPasswordHasher
 {

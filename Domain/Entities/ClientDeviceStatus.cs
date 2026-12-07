@@ -1,9 +1,6 @@
-﻿
+
 namespace ScrapAgent.Domain.Entities;
 
-// ============================================================
-// Enums
-// ============================================================
 
 public enum ClientDeviceStatus
 {

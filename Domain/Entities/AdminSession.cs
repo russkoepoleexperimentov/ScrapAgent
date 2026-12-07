@@ -1,9 +1,6 @@
-﻿
+
 namespace ScrapAgent.Domain.Entities;
 
-// ============================================================
-// Admin Session
-// ============================================================
 
 public sealed class AdminSession
 {

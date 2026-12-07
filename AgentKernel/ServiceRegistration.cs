@@ -31,7 +31,6 @@ public static class ServiceRegistration
             client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
         });
-        services.AddHttpClient("home-assistant", client => client.Timeout = TimeSpan.FromSeconds(15));
         services.AddSingleton<VectorMemoryStore>();
         services.AddSingleton<PersonalCalendarStore>();
         services.AddSingleton<ReminderService>();
@@ -53,7 +52,6 @@ public static class ServiceRegistration
         services.AddSingleton<IAgentTool, ExternalCalendarTool>();
         services.AddSingleton<IAgentTool, GitHubTool>();
         services.AddSingleton<IAgentTool, MarketplaceSearchTool>();
-        services.AddSingleton<IAgentTool, HomeAssistantTool>();
         services.AddSingleton<AgentToolRegistry>();
         services.AddSingleton<IAgentToolRegistry>(provider => provider.GetRequiredService<AgentToolRegistry>());
         services.AddSingleton<AgentRuntime>();

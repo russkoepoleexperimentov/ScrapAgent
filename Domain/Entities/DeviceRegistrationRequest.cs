@@ -1,9 +1,6 @@
-﻿
+
 namespace ScrapAgent.Domain.Entities;
 
-// ============================================================
-// Device Registration Request
-// ============================================================
 
 public sealed class DeviceRegistrationRequest
 {

@@ -1,9 +1,6 @@
-﻿
+
 namespace ScrapAgent.Domain.Entities;
 
-// ============================================================
-// Refresh Token
-// ============================================================
 
 public sealed class RefreshToken
 {
