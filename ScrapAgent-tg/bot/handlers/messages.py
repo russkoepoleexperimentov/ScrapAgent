@@ -26,6 +26,7 @@ async def send_text(message: Message, settings, api, repository):
         answer = ""
         tool_status = ""
         completed = False
+        rendered = "Думаю…"
         last_update = 0.0
         try:
             async for event in api.stream_message(conversation_id, message.text):
@@ -40,7 +41,9 @@ async def send_text(message: Message, settings, api, repository):
                     code = escape(str(err.get("code", "error"))) if isinstance(err, dict) else "error"
                     detail = escape(str(err.get("message", err))) if isinstance(err, dict) else escape(str(err))
                     content = (f"<b>Ошибка {code}:</b> {detail}\n\n{escape(answer)}" if answer else f"<b>Ошибка {code}:</b> {detail}")
-                    await status.edit_text(content[:TELEGRAM_LIMIT], parse_mode=ParseMode.HTML)
+                    content = content[:TELEGRAM_LIMIT]
+                    if content != rendered:
+                        await status.edit_text(content, parse_mode=ParseMode.HTML)
                     return
                 elif kind.endswith("turn.completed"):
                     usage = event.get("usage")
@@ -52,19 +55,33 @@ async def send_text(message: Message, settings, api, repository):
                     repository.set_json(f"usage:{message.from_user.id}", event)
                 now = asyncio.get_running_loop().time()
                 if answer and now - last_update >= 1.2:
-                    await status.edit_text(escape(answer[:TELEGRAM_LIMIT]), parse_mode=ParseMode.HTML)
+                    content = escape(answer[:TELEGRAM_LIMIT])
+                    if content != rendered:
+                        await status.edit_text(content, parse_mode=ParseMode.HTML)
+                        rendered = content
                     last_update = now
                 elif tool_status and now - last_update >= 1.2:
-                    await status.edit_text(tool_status[:TELEGRAM_LIMIT], parse_mode=ParseMode.HTML)
+                    content = tool_status[:TELEGRAM_LIMIT]
+                    if content != rendered:
+                        await status.edit_text(content, parse_mode=ParseMode.HTML)
+                        rendered = content
                     last_update = now
             if answer:
                 pieces = chunks(answer, TELEGRAM_LIMIT - 100)
                 ending = "" if completed else "\n\nОтвет мог быть неполным: поток завершился без turn.completed."
-                await status.edit_text(escape(pieces[0]) + escape(ending), parse_mode=ParseMode.HTML)
+                content = escape(pieces[0]) + escape(ending)
+                if content != rendered:
+                    await status.edit_text(content, parse_mode=ParseMode.HTML)
                 for piece in pieces[1:]:
                     await message.answer(escape(piece), parse_mode=ParseMode.HTML)
             elif status.text == "Думаю…":
                 await status.edit_text("Ход завершён без текстового ответа.")
         except Exception as exc:
             partial = f"\n\nЧастичный ответ:\n{escape(answer[:2500])}" if answer else ""
-            await status.edit_text(f"Поток ответа оборвался; ответ мог быть неполным. {escape(str(exc))[:500]}{partial}", parse_mode=ParseMode.HTML)
+            error_text = f"Поток ответа оборвался; ответ мог быть неполным. {escape(str(exc))[:500]}{partial}"
+            try:
+                if error_text != rendered:
+                    await status.edit_text(error_text[:TELEGRAM_LIMIT], parse_mode=ParseMode.HTML)
+            except Exception:
+                # Telegram edit failures must not be reported as backend stream failures.
+                pass
