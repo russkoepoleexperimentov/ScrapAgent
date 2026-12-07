@@ -63,6 +63,7 @@ public sealed class AgentRuntime(
             var inputTokens = 0;
             var outputTokens = 0;
             decimal? totalCost = 0;
+            var approvalRequests = new HashSet<string>(StringComparer.Ordinal);
             var model = options.Value.Model;
             var maxRounds = Math.Clamp(options.Value.MaxToolRounds, 1, 32);
 
@@ -155,6 +156,23 @@ public sealed class AgentRuntime(
                             var approved = true;
                             if (request.ApprovalMode == AgentApprovalMode.Confirm && tool.RequiresApproval(arguments.RootElement))
                             {
+                                var approvalKey = tool.Name + ":" + arguments.RootElement.GetRawText();
+                                if (!approvalRequests.Add(approvalKey))
+                                {
+                                    logger.LogWarning("Stopping repeated approval request for tool {ToolName} in conversation {ConversationId}", tool.Name, request.ConversationId);
+                                    state.Messages.Add(new ChatMessage
+                                    {
+                                        Role = "tool",
+                                        ToolCallId = call.Id,
+                                        Content = JsonSerializer.Serialize(new { error = "duplicate_action_blocked" })
+                                    });
+                                    await SaveStateAsync(state, request, cancellationToken);
+                                    yield return new AgentFailure(
+                                        "repeated_approval_request",
+                                        "The model repeated the same action in this turn. The duplicate action was stopped.");
+                                    yield break;
+                                }
+
                                 var approval = approvals.Create(request.UserId, tool.Name, tool.Description, arguments.RootElement.GetRawText());
                                 yield return new ApprovalRequired(
                                     approval.ActionId,
