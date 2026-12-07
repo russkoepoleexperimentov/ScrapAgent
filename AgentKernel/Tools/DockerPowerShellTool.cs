@@ -9,6 +9,7 @@ public sealed class DockerPowerShellTool(IOptions<AgentOptions> options) : IAgen
 {
     public string Name => "run_powershell";
     public string Description => "Run a PowerShell 7 command inside the isolated ScrapAgent container. Use only for commands relevant to the user's workspace.";
+    public bool RequiresApproval(JsonElement arguments) => true;
     public JsonElement Parameters => JsonDocument.Parse("""
         {"type":"object","properties":{"command":{"type":"string","description":"PowerShell command to run"}},"required":["command"],"additionalProperties":false}
         """).RootElement.Clone();

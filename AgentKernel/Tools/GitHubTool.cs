@@ -8,6 +8,12 @@ namespace ScrapAgent.AgentKernel.Tools;
 
 public sealed class GitHubTool(IHttpClientFactory clients, IOptions<AgentOptions> options) : IAgentTool
 {
+    public bool RequiresApproval(JsonElement arguments)
+    {
+        if (!arguments.TryGetProperty("action", out var action))
+            return true;
+        return action.GetString() is not ("search_repositories" or "get_repository" or "list_issues");
+    }
     public string Name => "github";
     public string Description => "Search public repositories, inspect a repository, list issues, or create an issue when the user explicitly asks. Private repositories and writes require a configured GitHub token.";
     public JsonElement Parameters => JsonDocument.Parse("""

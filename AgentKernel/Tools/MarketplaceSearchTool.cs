@@ -6,6 +6,7 @@ namespace ScrapAgent.AgentKernel.Tools;
 
 public sealed class MarketplaceSearchTool(IHttpClientFactory clients, IOptions<AgentOptions> options) : IAgentTool
 {
+    public bool RequiresApproval(JsonElement arguments) => false;
     private static readonly (string Name, string Domain)[] Marketplaces =
     [
         ("Ozon", "ozon.ru"), ("Wildberries", "wildberries.ru"), ("Yandex Market", "market.yandex.ru")

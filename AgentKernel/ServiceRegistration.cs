@@ -38,6 +38,7 @@ public static class ServiceRegistration
         services.AddSingleton<InstructionContextProvider>();
         services.AddSingleton<JsonConversationHistoryStore>();
         services.AddSingleton<McpServerManager>();
+        services.AddSingleton<ToolApprovalService>();
         services.AddSingleton<IHostedService>(provider => provider.GetRequiredService<McpServerManager>());
 
         services.AddSingleton<IAgentTool, ListWorkspaceTool>();

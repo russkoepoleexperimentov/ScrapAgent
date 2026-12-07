@@ -19,6 +19,7 @@ public sealed class AgentRuntime(
     IAgentToolRegistry tools,
     InstructionContextProvider instructions,
     JsonConversationHistoryStore historyStore,
+    ToolApprovalService approvals,
     IOptions<AgentOptions> options,
     ILogger<AgentRuntime> logger) : IAgentRuntime
 {
@@ -124,27 +125,76 @@ public sealed class AgentRuntime(
                         continue;
                     }
 
-                    using var toolActivity = AgentDiagnostics.ActivitySource.StartActivity("agent.tool");
-                    toolActivity?.SetTag("agent.tool.name", tool.Name);
-                    logger.LogInformation("Executing agent tool {ToolName} for conversation {ConversationId}", tool.Name, request.ConversationId);
-                    yield return new ToolStarted(tool.Name, tool.Description);
                     var succeeded = true;
-                    string result;
+                    var result = string.Empty;
+                    JsonDocument? arguments = null;
                     try
                     {
-                        using var arguments = JsonDocument.Parse(string.IsNullOrWhiteSpace(call.Function.Arguments) ? "{}" : call.Function.Arguments);
-                        result = await tool.ExecuteAsync(arguments.RootElement, cancellationToken);
+                        arguments = JsonDocument.Parse(string.IsNullOrWhiteSpace(call.Function.Arguments) ? "{}" : call.Function.Arguments);
                     }
                     catch (JsonException ex)
                     {
                         succeeded = false;
                         result = JsonSerializer.Serialize(new { error = "invalid_tool_arguments", message = ex.Message });
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
+
+                    if (arguments is not null)
                     {
-                        succeeded = false;
-                        logger.LogError(ex, "Tool {ToolName} failed", tool.Name);
-                        result = JsonSerializer.Serialize(new { error = "tool_failed", message = ex.Message });
+                        using (arguments)
+                        {
+                            var approved = true;
+                            if (request.ApprovalMode == AgentApprovalMode.Confirm && tool.RequiresApproval(arguments.RootElement))
+                            {
+                                var approval = approvals.Create(request.UserId, tool.Name, tool.Description, arguments.RootElement.GetRawText());
+                                yield return new ApprovalRequired(
+                                    approval.ActionId,
+                                    approval.ToolName,
+                                    approval.Description,
+                                    approval.Arguments,
+                                    approval.ExpiresAt);
+
+                                try
+                                {
+                                    approved = await approvals.WaitForDecisionAsync(approval.ActionId, cancellationToken) == true;
+                                }
+                                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                                {
+                                    state.Messages.Add(new ChatMessage
+                                    {
+                                        Role = "tool",
+                                        ToolCallId = call.Id,
+                                        Content = JsonSerializer.Serialize(new { error = "approval_cancelled" })
+                                    });
+                                    await SaveStateAsync(state, request, CancellationToken.None);
+                                    throw;
+                                }
+                            }
+
+                            if (!approved)
+                            {
+                                succeeded = false;
+                                result = JsonSerializer.Serialize(new { error = "action_rejected_or_expired" });
+                            }
+
+                            if (approved)
+                            {
+                                using var toolActivity = AgentDiagnostics.ActivitySource.StartActivity("agent.tool");
+                                toolActivity?.SetTag("agent.tool.name", tool.Name);
+                                logger.LogInformation("Executing agent tool {ToolName} for conversation {ConversationId}", tool.Name, request.ConversationId);
+                                yield return new ToolStarted(tool.Name, tool.Description);
+                                try
+                                {
+                                    result = await tool.ExecuteAsync(arguments.RootElement, cancellationToken);
+                                }
+                                catch (Exception ex) when (ex is not OperationCanceledException)
+                                {
+                                    succeeded = false;
+                                    logger.LogError(ex, "Tool {ToolName} failed", tool.Name);
+                                    result = JsonSerializer.Serialize(new { error = "tool_failed", message = ex.Message });
+                                }
+                                toolActivity?.SetStatus(succeeded ? ActivityStatusCode.Ok : ActivityStatusCode.Error);
+                            }
+                        }
                     }
 
                     state.Messages.Add(new ChatMessage
@@ -155,7 +205,6 @@ public sealed class AgentRuntime(
                     });
                     await SaveStateAsync(state, request, cancellationToken);
                     AgentDiagnostics.RecordTool(succeeded);
-                    toolActivity?.SetStatus(succeeded ? ActivityStatusCode.Ok : ActivityStatusCode.Error);
                     logger.LogInformation("Agent tool {ToolName} completed with success={Success}", tool.Name, succeeded);
                     yield return new ToolCompleted(tool.Name, succeeded);
                 }

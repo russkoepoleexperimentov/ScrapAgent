@@ -26,11 +26,12 @@ JSON использует `camelCase`; enum значения передаютс�
 |---|---|---|---|
 | `GET /api/v1/conversations` | Bearer access token | — | `200`: список `{conversationId,updatedAt,preview}` |
 | `GET /api/v1/conversations/{conversationId}` | Bearer access token | — | `200 {conversationId,messages:[{role,text}]}`; только user/assistant; если нет — `404` |
-| `POST /api/v1/conversations/{conversationId}/messages` | Bearer access token | `{"userId":"owner","text":"..."}`; `userId` игнорируется | `200 text/event-stream` |
+| `POST /api/v1/conversations/{conversationId}/messages` | Bearer access token | `{"userId":"owner","text":"...","approvalMode":"auto"}`; `userId` игнорируется; `approvalMode`: `auto` или `confirm` | `200 text/event-stream` |
+| `POST /api/v1/approvals/{actionId}/decision` | Bearer access token | `{"approved":true}` или `{"approved":false}` | `204`; `404` если запрос не найден/истёк, `409` если уже решён |
 | `GET /api/v1/notifications` | Bearer access token | — | `200`: список `id`, `ownerId`, `text`, `dueAt`, `queuedAt`, `acknowledgedAt` |
 | `POST /api/v1/notifications/{id}/ack` | Bearer access token | пустое тело | `204`; если уведомление не найдено — `404` |
 
-SSE-события имеют вид `event: <name>\ndata: <JSON>\n\n`: `message.delta {text}`, `tool.started {name,displayName}`, `tool.completed {name,success}`, `usage {model,inputTokens,outputTokens,cost}`, `turn.completed {conversationId}`, `error {code,message}`. `status` и `approval.required` зарезервированы, но сейчас не отправляются. Читай поток до `turn.completed` или `error`.
+SSE-события имеют вид `event: <name>\ndata: <JSON>\n\n`: `message.delta {text}`, `tool.started {name,displayName}`, `tool.completed {name,success}`, `approval.required {actionId,toolName,description,arguments,expiresAt}`, `usage {model,inputTokens,outputTokens,cost}`, `turn.completed {conversationId}`, `error {code,message}`. В режиме `auto` действия выполняются сразу. В режиме `confirm` перед изменениями файлов, запуском shell-команд, записью в память, созданием/отменой напоминаний, изменением личного календаря, созданием GitHub issue и вызовами MCP-клиент получает `approval.required` и должен отправить решение на endpoint выше. Чтение и поиск выполняются без подтверждения. Ожидание решения длится до 2 минут; после этого действие отклоняется. Режим по умолчанию — `auto`. Читай поток до `turn.completed` или `error`.
 
 ### Администрирование
 

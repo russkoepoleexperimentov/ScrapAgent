@@ -6,6 +6,8 @@ namespace ScrapAgent.AgentKernel.Tools;
 
 public sealed class ReminderTool(ReminderService reminders) : IAgentTool
 {
+    public bool RequiresApproval(JsonElement arguments) =>
+        !arguments.TryGetProperty("action", out var action) || action.GetString() != "list";
     public string Name => "reminders";
     public string Description => "Create, list, or cancel personal reminders. Due reminders appear in the shared notifications queue for the Java CLI and other connected interfaces. Use an ISO-8601 dueAt value with an explicit timezone.";
     public JsonElement Parameters => JsonDocument.Parse("""

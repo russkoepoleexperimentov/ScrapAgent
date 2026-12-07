@@ -12,6 +12,7 @@ public abstract class WorkspaceTool(IOptions<AgentOptions> options) : IAgentTool
     public abstract string Name { get; }
     public abstract string Description { get; }
     public abstract JsonElement Parameters { get; }
+    public virtual bool RequiresApproval(JsonElement arguments) => false;
 
     protected string ResolvePath(string? relativePath)
     {
@@ -114,6 +115,7 @@ public sealed class ReadWorkspaceFileTool(IOptions<AgentOptions> options) : Work
 
 public sealed class WriteWorkspaceFileTool(IOptions<AgentOptions> options) : WorkspaceTool(options)
 {
+    public override bool RequiresApproval(JsonElement arguments) => true;
     public override string Name => "write_file";
     public override string Description => "Create or replace a UTF-8 text file inside the configured workspace. Only use when the user requested a file change.";
     public override JsonElement Parameters => Schema("""

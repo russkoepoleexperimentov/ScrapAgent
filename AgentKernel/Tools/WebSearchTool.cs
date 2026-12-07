@@ -6,6 +6,7 @@ namespace ScrapAgent.AgentKernel.Tools;
 
 public sealed class WebSearchTool(IHttpClientFactory clients, IOptions<AgentOptions> options) : IAgentTool
 {
+    public bool RequiresApproval(JsonElement arguments) => false;
     public string Name => "web_search";
     public string Description => "Search the public web through the configured SearXNG metasearch service and return result titles, snippets and links.";
     public JsonElement Parameters => JsonDocument.Parse("""{"type":"object","properties":{"query":{"type":"string","description":"Search query"},"count":{"type":"integer","minimum":1,"maximum":10}},"required":["query"],"additionalProperties":false}""").RootElement.Clone();
