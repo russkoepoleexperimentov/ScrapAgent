@@ -10,9 +10,6 @@ using ScrapAgent.Domain.Entities;
 namespace ScrapAgent.Infrastructure;
 
 
-// ============================================================
-// Options
-// ============================================================
 
 public sealed class JwtOptions
 {

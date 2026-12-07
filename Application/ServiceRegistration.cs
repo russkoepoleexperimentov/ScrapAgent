@@ -5,9 +5,6 @@ using ScrapAgent.Domain.Entities;
 namespace ScrapAgent.Application;
 
 
-// ============================================================
-// Dependency Injection
-// ============================================================
 
 public static class ServiceRegistration
 {

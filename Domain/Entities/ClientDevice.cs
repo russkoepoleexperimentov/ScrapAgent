@@ -1,9 +1,6 @@
-﻿
+
 namespace ScrapAgent.Domain.Entities;
 
-// ============================================================
-// Client Device
-// ============================================================
 
 public sealed class ClientDevice
 {
@@ -11,7 +8,7 @@ public sealed class ClientDevice
 
     /// <summary>
     /// Отображаемое имя устройства.
-    /// Например: "Home PC", "Telegram Bot".
+    /// Например: "Home PC".
     /// </summary>
     public string Name { get; set; } = string.Empty;
 

@@ -5,9 +5,6 @@ using ScrapAgent.Domain.Entities;
 namespace ScrapAgent.Application;
 
 
-// ============================================================
-// DTOs
-// ============================================================
 
 public sealed record CreateRegistrationRequestDto(
     string RegistrationCode,
@@ -51,9 +48,6 @@ public sealed record AdminDashboardDto(
     int PendingRequestsCount,
     int ActiveRegistrationCodesCount);
 
-// ============================================================
-// Exceptions
-// ============================================================
 
 public sealed class ApplicationException : Exception
 {

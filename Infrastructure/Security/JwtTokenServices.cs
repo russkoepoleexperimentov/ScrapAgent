@@ -10,9 +10,6 @@ using ScrapAgent.Domain.Entities;
 namespace ScrapAgent.Infrastructure;
 
 
-// ============================================================
-// JWT Key Manager
-// ============================================================
 
 public sealed class JwtKeyManager : IDisposable
 {
@@ -72,9 +69,6 @@ public sealed class JwtKeyManager : IDisposable
     }
 }
 
-// ============================================================
-// JWT Signing Service
-// ============================================================
 
 public sealed class JwtSigningService : ITokenService
 {

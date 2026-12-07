@@ -11,9 +11,6 @@ using ScrapAgent.Infrastructure.Persistence;
 namespace ScrapAgent.Infrastructure;
 
 
-// ============================================================
-// Dependency Injection
-// ============================================================
 
 public static class ServiceRegistration
 {

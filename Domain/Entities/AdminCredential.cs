@@ -1,9 +1,6 @@
-﻿
+
 namespace ScrapAgent.Domain.Entities;
 
-// ============================================================
-// Admin Credential
-// ============================================================
 
 public sealed class AdminCredential
 {

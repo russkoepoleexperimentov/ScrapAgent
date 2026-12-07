@@ -1,9 +1,6 @@
-﻿
+
 namespace ScrapAgent.Domain.Entities;
 
-// ============================================================
-// System Configuration
-// ============================================================
 
 public sealed class SystemConfiguration
 {

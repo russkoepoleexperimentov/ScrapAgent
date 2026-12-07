@@ -14,9 +14,9 @@ model_list:
     model_info:
       input_cost_per_token: 0
       
-  - model_name: cohere-command-a          # Имя, которое будете указывать в Agent:Model
+  - model_name: cohere-command-a
     litellm_params:
-      model: cohere_chat/command-a-03-2025   # v2 API (рекомендуется)
+      model: cohere_chat/command-a-03-2025
       api_key: os.environ/COHERE_API_KEY
     model_info:
       supports_function_calling: true

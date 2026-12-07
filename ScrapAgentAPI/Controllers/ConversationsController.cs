@@ -74,7 +74,6 @@ public sealed class ConversationsController(
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
-            // The Java CLI disconnected or cancelled this turn.
         }
         catch (Exception)
         {

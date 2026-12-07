@@ -6,7 +6,6 @@ using ScrapAgent.AgentKernel.Contracts;
 
 namespace ScrapAgent.AgentKernel.Runtime;
 
-/// <summary>Single shared FIFO for requests from backend interfaces such as the Java HTTP client.</summary>
 public sealed class QueuedAgentRuntime(
     AgentRuntime executor,
     ILogger<QueuedAgentRuntime> logger) : BackgroundService, IAgentRuntime
@@ -39,7 +38,6 @@ public sealed class QueuedAgentRuntime(
             }
             catch (OperationCanceledException) when (work.CancellationToken.IsCancellationRequested || stoppingToken.IsCancellationRequested)
             {
-                // The requesting interface disconnected or the backend is stopping.
             }
             catch (Exception ex)
             {

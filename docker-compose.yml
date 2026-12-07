@@ -58,8 +58,6 @@ services:
       Agent__SearchBaseUrl: http://searxng:8080/
       Agent__GitHubToken: ${GITHUB_TOKEN:-}
       Agent__ExternalCalendarIcsUrl: ${EXTERNAL_CALENDAR_ICS_URL:-}
-      Agent__HomeAssistantBaseUrl: ${HOME_ASSISTANT_URL:-}
-      Agent__HomeAssistantToken: ${HOME_ASSISTANT_TOKEN:-}
       Auth__StorePath: /workspace/data/security/auth-store.json
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       Agent__Model: assistant-local

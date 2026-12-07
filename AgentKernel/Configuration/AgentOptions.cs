@@ -23,8 +23,6 @@ public sealed class AgentOptions
     public string? ExternalCalendarIcsUrl { get; set; }
     public string CalendarStorePath { get; set; } = "data/calendar/events.json";
     public string ReminderStorePath { get; set; } = "data/reminders/reminders.json";
-    public string? HomeAssistantBaseUrl { get; set; }
-    public string? HomeAssistantToken { get; set; }
     public List<McpServerConfiguration> McpServers { get; set; } = [];
 }
 

@@ -5,9 +5,6 @@ using ScrapAgent.Domain.Entities;
 namespace ScrapAgent.Application;
 
 
-// ============================================================
-// Infrastructure Contracts
-// ============================================================
 
 public interface ITokenService
 {
